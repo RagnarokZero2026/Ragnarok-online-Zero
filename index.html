@@ -65,6 +65,10 @@
   .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .sync { font-size: 12px; margin-top: 4px; }
   .sync.on { color: var(--pve); } .sync.off { color: var(--pvp); }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog input[type=password] { margin-top: 8px; width: 240px; background: #151821; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+  .dlg-buttons { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
 </style>
 </head>
@@ -105,6 +109,12 @@
     <tbody id="list"></tbody>
   </table>
 </main>
+<dialog id="loginDlg">
+  <form method="dialog">
+    <label><span id="pwLabel"></span><br><input type="password" id="pw" autocomplete="current-password" autofocus></label>
+    <div class="dlg-buttons"><button value="ok" id="pwOk"></button><button value="cancel" id="pwCancel" formnovalidate></button></div>
+  </form>
+</dialog>
 <footer><span data-i18n="footer1"></span><br><span data-i18n="footer2"></span></footer>
 
 <script type="module">
@@ -117,7 +127,8 @@ const API_KEY = "AIzaSyBkTGCXvkDtki9uyGNmWcervU96_c-8xmY";
 // Gemeinsamer Gilden-Account (Firebase Authentication → Nutzer). Das Passwort ist das Gilden-Passwort.
 const GUILD_EMAIL = "unity@gmail.com";
 const ANNOUNCE_DELAY = 10 * 60e3; // öffentliche Ansage kommt 10 Min. nach dem Tod
-const OPEN_AFTER = 30 * 60e3; // so lange nach Spawn darf jeder ohne Passwort "Getötet" drücken
+const OPEN_AFTER = 30 * 60e3; // so lange nach Spawn darf jeder ohne Passwort eintragen
+const PUBLIC_MAX_AGE = 3 * 3600e3; // ohne Login: manuelle Zeit höchstens so weit in der Vergangenheit (muss zu database.rules.json passen)
 
 const app = initializeApp({ apiKey: API_KEY, databaseURL: "https://ro-zero-mvp-timer-default-rtdb.europe-west1.firebasedatabase.app" });
 const db = getDatabase(app);
@@ -141,7 +152,8 @@ const MVPS = [
 // Übersetzungen
 const I18N = {
   de: {
-    locale: "de-DE",
+    locale: "de-DE", cancel: "Abbrechen",
+    tooOld: "Ohne Gilden-Login darf die Zeit höchstens {h} Std. zurückliegen.", beforeSpawn: "Die Zeit liegt vor dem letzten Spawn ({t}) – das kann nicht stimmen.",
     announce: "📢 Ansage", announceTitle: "Öffentliche Ansage gesehen – Todeszeit = jetzt − 10 Min.", srcDeath: "☠️ Tod", srcAnnounce: "📢 Ansage", srcDeathTitle: "Todeszeit direkt eingetragen", srcAnnounceTitle: "Aus öffentlicher Ansage berechnet (Ansage − 10 Min.)", connecting: "● Verbinde mit Datenbank…", all: "Alle", sortBySpawn: "Nach Spawn sortieren",
     warn: "Warnung", minBefore: "Min. vorher", sound: "Ton", notifications: "🔔 Benachrichtigungen",
     login: "🔑 Gilden-Login", logout: "🔓 Gilde (Logout)", resetAll: "Alle zurücksetzen",
@@ -162,7 +174,8 @@ const I18N = {
     size: { medium: "Mittel", large: "Groß" },
   },
   en: {
-    locale: "en-GB",
+    locale: "en-GB", cancel: "Cancel",
+    tooOld: "Without guild login the time may be at most {h} h in the past.", beforeSpawn: "This time is before the last spawn ({t}) – that can't be right.",
     announce: "📢 Announce", announceTitle: "Public announcement seen – time of death = now − 10 min.", srcDeath: "☠️ Death", srcAnnounce: "📢 Announce", srcDeathTitle: "Time of death entered directly", srcAnnounceTitle: "Calculated from public announcement (announcement − 10 min.)", connecting: "● Connecting to database…", all: "All", sortBySpawn: "Sort by spawn",
     warn: "Warning", minBefore: "min. before", sound: "Sound", notifications: "🔔 Notifications",
     login: "🔑 Guild login", logout: "🔓 Guild (logout)", resetAll: "Reset all",
@@ -183,7 +196,8 @@ const I18N = {
     size: { medium: "Medium", large: "Large" },
   },
   tr: {
-    locale: "tr-TR",
+    locale: "tr-TR", cancel: "İptal",
+    tooOld: "Lonca girişi olmadan saat en fazla {h} sa. geriye gidebilir.", beforeSpawn: "Bu saat son doğuştan ({t}) önce – bu doğru olamaz.",
     announce: "📢 Duyuru", announceTitle: "Genel duyuru görüldü – ölüm saati = şimdi − 10 dk.", srcDeath: "☠️ Ölüm", srcAnnounce: "📢 Duyuru", srcDeathTitle: "Ölüm saati doğrudan girildi", srcAnnounceTitle: "Genel duyurudan hesaplandı (duyuru − 10 dk.)", connecting: "● Veritabanına bağlanılıyor…", all: "Tümü", sortBySpawn: "Doğuşa göre sırala",
     warn: "Uyarı", minBefore: "dk. önce", sound: "Ses", notifications: "🔔 Bildirimler",
     login: "🔑 Lonca girişi", logout: "🔓 Lonca (çıkış)", resetAll: "Tümünü sıfırla",
@@ -204,7 +218,8 @@ const I18N = {
     size: { medium: "Orta", large: "Büyük" },
   },
   fr: {
-    locale: "fr-FR",
+    locale: "fr-FR", cancel: "Annuler",
+    tooOld: "Sans connexion guilde, l'heure ne peut pas remonter à plus de {h} h.", beforeSpawn: "Cette heure est avant la dernière apparition ({t}) – ce n'est pas possible.",
     announce: "📢 Annonce", announceTitle: "Annonce publique vue – heure de mort = maintenant − 10 min.", srcDeath: "☠️ Mort", srcAnnounce: "📢 Annonce", srcDeathTitle: "Heure de mort saisie directement", srcAnnounceTitle: "Calculé à partir de l'annonce publique (annonce − 10 min.)", connecting: "● Connexion à la base de données…", all: "Tous", sortBySpawn: "Trier par apparition",
     warn: "Alerte", minBefore: "min. avant", sound: "Son", notifications: "🔔 Notifications",
     login: "🔑 Connexion guilde", logout: "🔓 Guilde (déconnexion)", resetAll: "Tout réinitialiser",
@@ -225,7 +240,8 @@ const I18N = {
     size: { medium: "Moyen", large: "Grand" },
   },
   it: {
-    locale: "it-IT",
+    locale: "it-IT", cancel: "Annulla",
+    tooOld: "Senza login gilda l'orario può essere al massimo {h} ore fa.", beforeSpawn: "Questo orario è prima dell'ultimo spawn ({t}) – non può essere giusto.",
     announce: "📢 Annuncio", announceTitle: "Annuncio pubblico visto – ora della morte = adesso − 10 min.", srcDeath: "☠️ Morte", srcAnnounce: "📢 Annuncio", srcDeathTitle: "Ora della morte inserita direttamente", srcAnnounceTitle: "Calcolato dall'annuncio pubblico (annuncio − 10 min.)", connecting: "● Connessione al database…", all: "Tutti", sortBySpawn: "Ordina per spawn",
     warn: "Avviso", minBefore: "min. prima", sound: "Suono", notifications: "🔔 Notifiche",
     login: "🔑 Login gilda", logout: "🔓 Gilda (logout)", resetAll: "Azzera tutto",
@@ -277,10 +293,14 @@ const fmtDur = ms => {
   return (neg ? "+" : "") + `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 };
 
+// Browser erlauben Ton erst nach einem Klick auf die Seite → beim ersten Klick freischalten
+let audioCtx = null;
+const getAudio = () => audioCtx || (audioCtx = new (window.AudioContext || window.webkitAudioContext)());
+document.addEventListener("pointerdown", () => { try { getAudio().resume(); } catch (e) {} }, { once: true });
 function beep(times = 1) {
   if (!settings.sound) return;
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = getAudio();
     for (let i = 0; i < times; i++) {
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
@@ -304,8 +324,10 @@ function clearKill(id) {
 // Ohne Passwort: nur wenn kein Timer läuft oder der MVP seit 30 Min. gespawnt ist
 const isOpen = (e, t) => !state[e.id] || state[e.id].kill + RESPAWN[e.type] + OPEN_AFTER <= t;
 
+const rowCache = new Map(); // id -> { tr, html } – Zeilen nur neu bauen, wenn sich etwas geändert hat
 function render() {
   const t = now();
+  const rows = [];
   let list = entries.filter(e => settings.filter === "all" || e.type === settings.filter);
   if (settings.sort) {
     list = [...list].sort((a, b) => {
@@ -315,59 +337,79 @@ function render() {
     });
   }
   const tbody = $("#list");
-  tbody.innerHTML = "";
   for (const e of list) {
     const st = state[e.id];
-    const tr = document.createElement("tr");
-    let killTxt = "—", spawnTxt = "—", cd = `<span class="countdown idle">${T("noTimer")}</span>`;
-    if (!st) tr.className = "idle";
+    let cls = "idle", killTxt = "—", spawnTxt = "—", cd = `<span class="countdown idle">${T("noTimer")}</span>`;
     if (st) {
+      cls = "";
       const spawn = st.kill + RESPAWN[e.type], left = spawn - t;
       const ann = st.src === "announce";
       killTxt = `${fmtTime(st.kill)}<div class="src ${ann ? "announce" : ""}" title="${T(ann ? "srcAnnounceTitle" : "srcDeathTitle")}">${T(ann ? "srcAnnounce" : "srcDeath")}</div>`;
       spawnTxt = fmtTime(spawn);
-      if (left <= 0) { tr.className = "ready"; cd = `<span class="countdown ready">${T("spawned")} <span class="small">(${fmtDur(left)})</span></span>`; }
-      else if (left <= settings.warnMin * 60e3) { tr.className = "soon"; cd = `<span class="countdown soon">${fmtDur(left)}</span>`; }
+      if (left <= 0) { cls = "ready"; cd = `<span class="countdown ready">${T("spawned")} <span class="small">(${fmtDur(left)})</span></span>`; }
+      else if (left <= settings.warnMin * 60e3) { cls = "soon"; cd = `<span class="countdown soon">${fmtDur(left)}</span>`; }
       else cd = `<span class="countdown">${fmtDur(left)}</span>`;
     }
-    tr.innerHTML = `
+    const html = `
       <td><div class="mvp"><div class="sprite-box"><img class="sprite" src="sprites/${e.mobId}.png" alt="${e.name}"></div><div><div class="name">${e.name}</div><div class="small">Lv ${e.lvl} · ${L.race[e.race]} · ${L.size[e.size]}</div></div></div></td>
       <td class="hp">${e.hp.toLocaleString(L.locale)}</td>
       <td><span class="ele ${e.eleKey}">${L.ele[e.eleKey]} ${e.eleLvl}</span></td>
       <td><span class="badge ${e.type}">${e.type.toUpperCase()}</span> <span class="small">${e.type === "pve" ? "3h" : "2h"}</span></td>
       <td>${killTxt}</td>
       <td>${spawnTxt}</td>
-      <td>${cd}</td>
-      <td class="actions">${loggedIn ? `
-        <button class="kill" data-act="kill">${T("kill")}</button>
+      <td class="cd"></td>
+      <td class="actions">${loggedIn || isOpen(e, t) ? `
+        <button class="kill" data-act="kill"${loggedIn ? "" : ` title="${T("killOpenTitle")}"`}>${T("kill")}</button>
         <button class="announce" data-act="announce" title="${T("announceTitle")}">${T("announce")}</button>
         <input type="time" step="60" title="${T("manualTitle")}">
         <button data-act="set" title="${T("applyTitle")}">✓</button>
-        <button data-act="clear" title="${T("resetTitle")}">✕</button>`
-      : isOpen(e, t) ? `<button class="kill" data-act="kill" title="${T("killOpenTitle")}">${T("kill")}</button>
-        <button class="announce" data-act="announce" title="${T("announceTitle")}">${T("announce")}</button>`
+        ${loggedIn ? `<button data-act="clear" title="${T("resetTitle")}">✕</button>` : ""}`
       : `<span class="small" title="${T("lockedTitle", { min: OPEN_AFTER / 60e3 })}">🔒 ${st ? T("from", { t: fmtTime(st.kill + RESPAWN[e.type] + OPEN_AFTER) }) : ""}</span>`}
       </td>`;
-    const killBtn = tr.querySelector('[data-act=kill]');
-    if (killBtn) killBtn.onclick = () => setKill(e.id, now());
-    const annBtn = tr.querySelector('[data-act=announce]');
-    if (annBtn) annBtn.onclick = () => setKill(e.id, now() - ANNOUNCE_DELAY, "announce");
-    if (!loggedIn) { tbody.appendChild(tr); continue; }
-    const ti = tr.querySelector("input[type=time]");
-    ti.value = pendingTimes[e.id] || "";
-    ti.oninput = () => { pendingTimes[e.id] = ti.value; };
-    tr.querySelector('[data-act=clear]').onclick = () => { delete pendingTimes[e.id]; clearKill(e.id); };
-    tr.querySelector('[data-act=set]').onclick = () => {
-      const v = tr.querySelector("input[type=time]").value;
-      if (!v) return alert(T("enterTime"));
-      const [h, m] = v.split(":").map(Number);
-      const d = new Date(); d.setHours(h, m, 0, 0);
-      if (d.getTime() > now()) d.setDate(d.getDate() - 1); // Zeit in der Zukunft = gestern
-      delete pendingTimes[e.id];
-      setKill(e.id, d.getTime());
-    };
-    tbody.appendChild(tr);
+    let c = rowCache.get(e.id);
+    const typing = c && c.tr.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
+    if (!c || (c.html !== html && !typing)) {
+      c = { tr: buildRow(e, html), html };
+      rowCache.set(e.id, c);
+    }
+    c.tr.className = cls;
+    const cdCell = c.tr.querySelector(".cd");
+    if (cdCell.innerHTML !== cd) cdCell.innerHTML = cd;
+    rows.push(c.tr);
   }
+  const kids = tbody.children;
+  if (rows.length !== kids.length || rows.some((r, i) => kids[i] !== r)) tbody.replaceChildren(...rows);
+}
+
+function buildRow(e, html) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = html;
+  const killBtn = tr.querySelector('[data-act=kill]');
+  if (killBtn) killBtn.onclick = () => setKill(e.id, now());
+  const annBtn = tr.querySelector('[data-act=announce]');
+  if (annBtn) annBtn.onclick = () => setKill(e.id, now() - ANNOUNCE_DELAY, "announce");
+  const ti = tr.querySelector("input[type=time]");
+  if (!ti) return tr;
+  ti.value = pendingTimes[e.id] || "";
+  ti.oninput = () => { pendingTimes[e.id] = ti.value; };
+  const clearBtn = tr.querySelector('[data-act=clear]');
+  if (clearBtn) clearBtn.onclick = () => { delete pendingTimes[e.id]; clearKill(e.id); };
+  tr.querySelector('[data-act=set]').onclick = () => {
+    const v = tr.querySelector("input[type=time]").value;
+    if (!v) return alert(T("enterTime"));
+    const [h, m] = v.split(":").map(Number);
+    const d = new Date(); d.setHours(h, m, 0, 0);
+    if (d.getTime() > now()) d.setDate(d.getDate() - 1); // Zeit in der Zukunft = gestern
+    const cur = state[e.id];
+    if (!loggedIn) {
+      if (d.getTime() < now() - PUBLIC_MAX_AGE) return alert(T("tooOld", { h: PUBLIC_MAX_AGE / 3600e3 }));
+      if (cur && d.getTime() < cur.kill + RESPAWN[e.type]) return alert(T("beforeSpawn", { t: fmtTime(cur.kill + RESPAWN[e.type]) }));
+    }
+    delete pendingTimes[e.id];
+    setKill(e.id, d.getTime());
+  };
+  ti.onkeydown = ev => { if (ev.key === "Enter") tr.querySelector('[data-act=set]').click(); };
+  return tr;
 }
 
 function tick() {
@@ -393,8 +435,6 @@ function tick() {
     }
   }
   if (changed) save();
-  // Nur Countdown-Spalten neu zeichnen, ohne Eingabefelder zu verlieren
-  if (document.activeElement && document.activeElement.type === "time") return;
   render();
 }
 
@@ -445,8 +485,18 @@ onAuthStateChanged(auth, user => {
 });
 $("#loginBtn").onclick = () => {
   if (loggedIn) return signOut(auth);
-  const pw = prompt(T("pwPrompt"));
-  if (!pw) return;
+  const dlg = $("#loginDlg");
+  $("#pwLabel").textContent = T("pwPrompt");
+  $("#pwOk").textContent = T("login");
+  $("#pwCancel").textContent = T("cancel");
+  $("#pw").value = "";
+  dlg.returnValue = "";
+  dlg.showModal();
+};
+$("#loginDlg").onclose = () => {
+  const pw = $("#pw").value;
+  $("#pw").value = "";
+  if ($("#loginDlg").returnValue !== "ok" || !pw) return;
   signInWithEmailAndPassword(auth, GUILD_EMAIL, pw).catch(e =>
     alert(/invalid-credential|wrong-password|user-not-found/.test(e.code) ? T("wrongPw") : T("loginFailed") + e.code));
 };
@@ -455,7 +505,7 @@ $("#loginBtn").onclick = () => {
 localStorage.removeItem(STORE); // alte, nur lokal gespeicherte Timer
 onValue(ref(db, "timers"), snap => {
   state = snap.val() || {};
-  if (!(document.activeElement && document.activeElement.type === "time")) render();
+  render();
 }, err => { syncState = { on: false, key: "dbError", extra: err.message }; showSync(); });
 onValue(ref(db, ".info/connected"), snap => {
   if (syncState.key === "dbError") return;
