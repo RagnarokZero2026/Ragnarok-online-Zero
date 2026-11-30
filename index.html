@@ -57,6 +57,11 @@
   button.kill:hover { background: #a33a3a; }
   input[type=time], input[type=number] { background: #151821; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 6px; }
   input[type=number] { width: 70px; }
+  select { background: #2f3546; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; cursor: pointer; }
+  button.announce { background: #2c4a6e; border-color: #3a6190; }
+  button.announce:hover { background: #3a6190; }
+  .src { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .src.announce { color: var(--ready); }
   .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .sync { font-size: 12px; margin-top: 4px; }
   .sync.on { color: var(--pve); } .sync.off { color: var(--pvp); }
@@ -68,32 +73,39 @@
   <div>
     <h1>⚔️ RO Zero – MVP Timer</h1>
     <div class="clock" id="clock"></div>
-    <div class="sync off" id="sync">● Verbinde mit Datenbank…</div>
+    <div class="sync off" id="sync"></div>
   </div>
   <div class="controls">
+    <select id="lang" title="Language">
+      <option value="de">🇩🇪 Deutsch</option>
+      <option value="en">🇬🇧 English</option>
+      <option value="tr">🇹🇷 Türkçe</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="it">🇮🇹 Italiano</option>
+    </select>
     <div class="tabs">
-      <button data-filter="all" class="active">Alle</button>
+      <button data-filter="all" class="active" data-i18n="all"></button>
       <button data-filter="pve">PvE</button>
       <button data-filter="pvp">PvP</button>
     </div>
-    <label><input type="checkbox" id="sortBySpawn" checked> Nach Spawn sortieren</label>
-    <label>Warnung <input type="number" id="warnMin" min="0" max="60" value="5"> Min. vorher</label>
-    <label><input type="checkbox" id="sound" checked> Ton</label>
-    <button id="notifyBtn">🔔 Benachrichtigungen</button>
-    <button id="loginBtn">🔑 Gilden-Login</button>
-    <button id="resetAll" style="display:none">Alle zurücksetzen</button>
+    <label><input type="checkbox" id="sortBySpawn" checked> <span data-i18n="sortBySpawn"></span></label>
+    <label><span data-i18n="warn"></span> <input type="number" id="warnMin" min="0" max="60" value="5"> <span data-i18n="minBefore"></span></label>
+    <label><input type="checkbox" id="sound" checked> <span data-i18n="sound"></span></label>
+    <button id="notifyBtn" data-i18n="notifications"></button>
+    <button id="loginBtn"></button>
+    <button id="resetAll" style="display:none" data-i18n="resetAll"></button>
   </div>
 </header>
 
 <main>
   <table>
     <thead>
-      <tr><th>MVP</th><th>HP</th><th>Element</th><th>Map</th><th>Getötet um</th><th>Spawn um</th><th>Verbleibend</th><th>Aktion</th></tr>
+      <tr><th>MVP</th><th data-i18n="thHp"></th><th data-i18n="thEle"></th><th data-i18n="thMap"></th><th data-i18n="thKill"></th><th data-i18n="thSpawn"></th><th data-i18n="thLeft"></th><th data-i18n="thAction"></th></tr>
     </thead>
     <tbody id="list"></tbody>
   </table>
 </main>
-<footer>PvE-Respawn: 3 Std. · PvP-Respawn: 2 Std. · Timer werden live mit allen geteilt (Firebase).<br>MVP-Stats: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Bilder: divine-pride.net, © Gravity</footer>
+<footer><span data-i18n="footer1"></span><br><span data-i18n="footer2"></span></footer>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -104,6 +116,7 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from
 const API_KEY = "AIzaSyBkTGCXvkDtki9uyGNmWcervU96_c-8xmY";
 // Gemeinsamer Gilden-Account (Firebase Authentication → Nutzer). Das Passwort ist das Gilden-Passwort.
 const GUILD_EMAIL = "unity@gmail.com";
+const ANNOUNCE_DELAY = 10 * 60e3; // öffentliche Ansage kommt 10 Min. nach dem Tod
 const OPEN_AFTER = 30 * 60e3; // so lange nach Spawn darf jeder ohne Passwort "Getötet" drücken
 
 const app = initializeApp({ apiKey: API_KEY, databaseURL: "https://ro-zero-mvp-timer-default-rtdb.europe-west1.firebasedatabase.app" });
@@ -113,17 +126,128 @@ let loggedIn = false;
 
 // Stats laut midgardhub.com (Ragnarok Zero Global); GTB, Moonlight Flower, Orc Hero, Osiris, Amon Ra, Maya, Phreeoni per Sense im Spiel geprüft (MVP_Sense/)
 const MVPS = [
-  { id: 1086, name: "Golden Thief Bug", lvl: 45,  hp: 11582990, ele: "Feuer 2",   eleKey: "fire",   race: "Insekt",       size: "Groß" },
-  { id: 1150, name: "Moonlight Flower", lvl: 55,  hp: 12798000, ele: "Feuer 3",   eleKey: "fire",   race: "Dämon",        size: "Mittel" },
-  { id: 1087, name: "Orc Hero",         lvl: 60,  hp: 65160000, ele: "Erde 2",    eleKey: "earth",  race: "Demi-Human",   size: "Groß" },
-  { id: 1190, name: "Orc Lord",         lvl: 66,  hp: 78757000, ele: "Erde 4",    eleKey: "earth",  race: "Demi-Human",   size: "Groß" },
-  { id: 1038, name: "Osiris",           lvl: 68,  hp: 71311190, ele: "Untot 4",   eleKey: "undead", race: "Untot",        size: "Mittel" },
-  { id: 1389, name: "Dracula",          lvl: 75,  hp: 52500000, ele: "Schatten 4", eleKey: "shadow", race: "Dämon",       size: "Groß" },
-  { id: 1511, name: "Amon Ra",          lvl: 69,  hp: 69621000, ele: "Erde 3",    eleKey: "earth",  race: "Demi-Human",   size: "Groß" },
-  { id: 1159, name: "Phreeoni",         lvl: 71,  hp: 69225000, ele: "Neutral 3", eleKey: "neutral", race: "Tier",        size: "Groß" },
-  { id: 1147, name: "Maya",             lvl: 77,  hp: 71687000, ele: "Erde 4",    eleKey: "earth",  race: "Insekt",       size: "Groß" },
-  { id: 1039, name: "Baphomet",         lvl: 105, hp: 91182000, ele: "Schatten 3", eleKey: "shadow", race: "Dämon",       size: "Groß" },
+  { id: 1086, name: "Golden Thief Bug", lvl: 45,  hp: 11582990, eleKey: "fire",    eleLvl: 2, race: "insect",    size: "large" },
+  { id: 1150, name: "Moonlight Flower", lvl: 55,  hp: 12798000, eleKey: "fire",    eleLvl: 3, race: "demon",     size: "medium" },
+  { id: 1087, name: "Orc Hero",         lvl: 60,  hp: 65160000, eleKey: "earth",   eleLvl: 2, race: "demihuman", size: "large" },
+  { id: 1190, name: "Orc Lord",         lvl: 66,  hp: 78757000, eleKey: "earth",   eleLvl: 4, race: "demihuman", size: "large" },
+  { id: 1038, name: "Osiris",           lvl: 68,  hp: 71311190, eleKey: "undead",  eleLvl: 4, race: "undead",    size: "medium" },
+  { id: 1389, name: "Dracula",          lvl: 75,  hp: 52500000, eleKey: "shadow",  eleLvl: 4, race: "demon",     size: "large" },
+  { id: 1511, name: "Amon Ra",          lvl: 69,  hp: 69621000, eleKey: "earth",   eleLvl: 3, race: "demihuman", size: "large" },
+  { id: 1159, name: "Phreeoni",         lvl: 71,  hp: 69225000, eleKey: "neutral", eleLvl: 3, race: "brute",     size: "large" },
+  { id: 1147, name: "Maya",             lvl: 77,  hp: 71687000, eleKey: "earth",   eleLvl: 4, race: "insect",    size: "large" },
+  { id: 1039, name: "Baphomet",         lvl: 105, hp: 91182000, eleKey: "shadow",  eleLvl: 3, race: "demon",     size: "large" },
 ];
+
+// Übersetzungen
+const I18N = {
+  de: {
+    locale: "de-DE",
+    announce: "📢 Ansage", announceTitle: "Öffentliche Ansage gesehen – Todeszeit = jetzt − 10 Min.", srcDeath: "☠️ Tod", srcAnnounce: "📢 Ansage", srcDeathTitle: "Todeszeit direkt eingetragen", srcAnnounceTitle: "Aus öffentlicher Ansage berechnet (Ansage − 10 Min.)", connecting: "● Verbinde mit Datenbank…", all: "Alle", sortBySpawn: "Nach Spawn sortieren",
+    warn: "Warnung", minBefore: "Min. vorher", sound: "Ton", notifications: "🔔 Benachrichtigungen",
+    login: "🔑 Gilden-Login", logout: "🔓 Gilde (Logout)", resetAll: "Alle zurücksetzen",
+    thHp: "HP", thEle: "Element", thMap: "Map", thKill: "Getötet um", thSpawn: "Spawn um", thLeft: "Verbleibend", thAction: "Aktion",
+    footer1: "PvE-Respawn: 3 Std. · PvP-Respawn: 2 Std. · Timer werden live mit allen geteilt (Firebase).",
+    footer2: "MVP-Stats: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Bilder: divine-pride.net, © Gravity",
+    noTimer: "Kein Timer", spawned: "Gespawnt!", kill: "Getötet", killOpenTitle: "Offen – jeder darf eintragen",
+    manualTitle: "Todeszeit manuell eintragen", applyTitle: "Manuelle Zeit übernehmen", resetTitle: "Zurücksetzen",
+    lockedTitle: "Erst {min} Min. nach Spawn für alle freigegeben – oder Gilden-Login", from: "ab {t}",
+    enterTime: "Bitte eine Uhrzeit eingeben.", clock: "Uhrzeit: ",
+    warnNotify: "{label} spawnt in {min} Min.!", spawnNotify: "{label} ist jetzt gespawnt!",
+    notifUnsupported: "Dein Browser unterstützt keine Benachrichtigungen.", notifOn: "Benachrichtigungen aktiviert!", notifOff: "Benachrichtigungen nicht erlaubt.",
+    confirmReset: "Alle Timer für ALLE Spieler zurücksetzen?", pwPrompt: "Gilden-Passwort:", wrongPw: "Falsches Passwort.",
+    loginFailed: "Login fehlgeschlagen: ", saveFailed: "Speichern fehlgeschlagen: ", dbError: "● Datenbank-Fehler: ",
+    live: "● Live – Timer werden mit allen geteilt", offline: "● Offline – verbinde neu…",
+    ele: { fire: "Feuer", earth: "Erde", undead: "Untot", neutral: "Neutral", shadow: "Schatten" },
+    race: { insect: "Insekt", demon: "Dämon", demihuman: "Demi-Human", undead: "Untot", brute: "Tier" },
+    size: { medium: "Mittel", large: "Groß" },
+  },
+  en: {
+    locale: "en-GB",
+    announce: "📢 Announce", announceTitle: "Public announcement seen – time of death = now − 10 min.", srcDeath: "☠️ Death", srcAnnounce: "📢 Announce", srcDeathTitle: "Time of death entered directly", srcAnnounceTitle: "Calculated from public announcement (announcement − 10 min.)", connecting: "● Connecting to database…", all: "All", sortBySpawn: "Sort by spawn",
+    warn: "Warning", minBefore: "min. before", sound: "Sound", notifications: "🔔 Notifications",
+    login: "🔑 Guild login", logout: "🔓 Guild (logout)", resetAll: "Reset all",
+    thHp: "HP", thEle: "Element", thMap: "Map", thKill: "Killed at", thSpawn: "Spawns at", thLeft: "Remaining", thAction: "Action",
+    footer1: "PvE respawn: 3 h · PvP respawn: 2 h · Timers are shared live with everyone (Firebase).",
+    footer2: "MVP stats: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Images: divine-pride.net, © Gravity",
+    noTimer: "No timer", spawned: "Spawned!", kill: "Killed", killOpenTitle: "Open – anyone can enter it",
+    manualTitle: "Enter time of death manually", applyTitle: "Apply manual time", resetTitle: "Reset",
+    lockedTitle: "Unlocked for everyone {min} min. after spawn – or use guild login", from: "from {t}",
+    enterTime: "Please enter a time.", clock: "Time: ",
+    warnNotify: "{label} spawns in {min} min.!", spawnNotify: "{label} has spawned!",
+    notifUnsupported: "Your browser does not support notifications.", notifOn: "Notifications enabled!", notifOff: "Notifications not allowed.",
+    confirmReset: "Reset all timers for ALL players?", pwPrompt: "Guild password:", wrongPw: "Wrong password.",
+    loginFailed: "Login failed: ", saveFailed: "Saving failed: ", dbError: "● Database error: ",
+    live: "● Live – timers are shared with everyone", offline: "● Offline – reconnecting…",
+    ele: { fire: "Fire", earth: "Earth", undead: "Undead", neutral: "Neutral", shadow: "Shadow" },
+    race: { insect: "Insect", demon: "Demon", demihuman: "Demi-Human", undead: "Undead", brute: "Brute" },
+    size: { medium: "Medium", large: "Large" },
+  },
+  tr: {
+    locale: "tr-TR",
+    announce: "📢 Duyuru", announceTitle: "Genel duyuru görüldü – ölüm saati = şimdi − 10 dk.", srcDeath: "☠️ Ölüm", srcAnnounce: "📢 Duyuru", srcDeathTitle: "Ölüm saati doğrudan girildi", srcAnnounceTitle: "Genel duyurudan hesaplandı (duyuru − 10 dk.)", connecting: "● Veritabanına bağlanılıyor…", all: "Tümü", sortBySpawn: "Doğuşa göre sırala",
+    warn: "Uyarı", minBefore: "dk. önce", sound: "Ses", notifications: "🔔 Bildirimler",
+    login: "🔑 Lonca girişi", logout: "🔓 Lonca (çıkış)", resetAll: "Tümünü sıfırla",
+    thHp: "HP", thEle: "Element", thMap: "Harita", thKill: "Öldürülme", thSpawn: "Doğuş", thLeft: "Kalan", thAction: "İşlem",
+    footer1: "PvE yeniden doğma: 3 sa. · PvP yeniden doğma: 2 sa. · Zamanlayıcılar herkesle canlı paylaşılır (Firebase).",
+    footer2: "MVP istatistikleri: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Görseller: divine-pride.net, © Gravity",
+    noTimer: "Zamanlayıcı yok", spawned: "Doğdu!", kill: "Öldürüldü", killOpenTitle: "Açık – herkes girebilir",
+    manualTitle: "Ölüm saatini elle gir", applyTitle: "Girilen saati uygula", resetTitle: "Sıfırla",
+    lockedTitle: "Doğuştan {min} dk. sonra herkese açılır – veya lonca girişi", from: "{t} itibarıyla",
+    enterTime: "Lütfen bir saat girin.", clock: "Saat: ",
+    warnNotify: "{label} {min} dk. içinde doğuyor!", spawnNotify: "{label} şimdi doğdu!",
+    notifUnsupported: "Tarayıcın bildirimleri desteklemiyor.", notifOn: "Bildirimler etkinleştirildi!", notifOff: "Bildirimlere izin verilmedi.",
+    confirmReset: "TÜM oyuncular için tüm zamanlayıcılar sıfırlansın mı?", pwPrompt: "Lonca şifresi:", wrongPw: "Yanlış şifre.",
+    loginFailed: "Giriş başarısız: ", saveFailed: "Kaydetme başarısız: ", dbError: "● Veritabanı hatası: ",
+    live: "● Canlı – zamanlayıcılar herkesle paylaşılıyor", offline: "● Çevrimdışı – yeniden bağlanılıyor…",
+    ele: { fire: "Ateş", earth: "Toprak", undead: "Ölümsüz", neutral: "Nötr", shadow: "Gölge" },
+    race: { insect: "Böcek", demon: "İblis", demihuman: "Demi-Human", undead: "Ölümsüz", brute: "Hayvan" },
+    size: { medium: "Orta", large: "Büyük" },
+  },
+  fr: {
+    locale: "fr-FR",
+    announce: "📢 Annonce", announceTitle: "Annonce publique vue – heure de mort = maintenant − 10 min.", srcDeath: "☠️ Mort", srcAnnounce: "📢 Annonce", srcDeathTitle: "Heure de mort saisie directement", srcAnnounceTitle: "Calculé à partir de l'annonce publique (annonce − 10 min.)", connecting: "● Connexion à la base de données…", all: "Tous", sortBySpawn: "Trier par apparition",
+    warn: "Alerte", minBefore: "min. avant", sound: "Son", notifications: "🔔 Notifications",
+    login: "🔑 Connexion guilde", logout: "🔓 Guilde (déconnexion)", resetAll: "Tout réinitialiser",
+    thHp: "PV", thEle: "Élément", thMap: "Carte", thKill: "Tué à", thSpawn: "Apparition à", thLeft: "Restant", thAction: "Action",
+    footer1: "Réapparition PvE : 3 h · Réapparition PvP : 2 h · Les timers sont partagés en direct avec tout le monde (Firebase).",
+    footer2: "Stats MVP : midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Images : divine-pride.net, © Gravity",
+    noTimer: "Aucun timer", spawned: "Apparu !", kill: "Tué", killOpenTitle: "Ouvert – tout le monde peut le saisir",
+    manualTitle: "Saisir l'heure de mort manuellement", applyTitle: "Appliquer l'heure saisie", resetTitle: "Réinitialiser",
+    lockedTitle: "Ouvert à tous {min} min. après l'apparition – ou connexion guilde", from: "dès {t}",
+    enterTime: "Veuillez saisir une heure.", clock: "Heure : ",
+    warnNotify: "{label} apparaît dans {min} min. !", spawnNotify: "{label} est apparu !",
+    notifUnsupported: "Ton navigateur ne prend pas en charge les notifications.", notifOn: "Notifications activées !", notifOff: "Notifications non autorisées.",
+    confirmReset: "Réinitialiser tous les timers pour TOUS les joueurs ?", pwPrompt: "Mot de passe de la guilde :", wrongPw: "Mot de passe incorrect.",
+    loginFailed: "Échec de la connexion : ", saveFailed: "Échec de l'enregistrement : ", dbError: "● Erreur de base de données : ",
+    live: "● En direct – timers partagés avec tout le monde", offline: "● Hors ligne – reconnexion…",
+    ele: { fire: "Feu", earth: "Terre", undead: "Mort-vivant", neutral: "Neutre", shadow: "Ombre" },
+    race: { insect: "Insecte", demon: "Démon", demihuman: "Demi-humain", undead: "Mort-vivant", brute: "Bête" },
+    size: { medium: "Moyen", large: "Grand" },
+  },
+  it: {
+    locale: "it-IT",
+    announce: "📢 Annuncio", announceTitle: "Annuncio pubblico visto – ora della morte = adesso − 10 min.", srcDeath: "☠️ Morte", srcAnnounce: "📢 Annuncio", srcDeathTitle: "Ora della morte inserita direttamente", srcAnnounceTitle: "Calcolato dall'annuncio pubblico (annuncio − 10 min.)", connecting: "● Connessione al database…", all: "Tutti", sortBySpawn: "Ordina per spawn",
+    warn: "Avviso", minBefore: "min. prima", sound: "Suono", notifications: "🔔 Notifiche",
+    login: "🔑 Login gilda", logout: "🔓 Gilda (logout)", resetAll: "Azzera tutto",
+    thHp: "HP", thEle: "Elemento", thMap: "Mappa", thKill: "Ucciso alle", thSpawn: "Spawn alle", thLeft: "Rimanente", thAction: "Azione",
+    footer1: "Respawn PvE: 3 ore · Respawn PvP: 2 ore · I timer sono condivisi in tempo reale con tutti (Firebase).",
+    footer2: "Statistiche MVP: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Immagini: divine-pride.net, © Gravity",
+    noTimer: "Nessun timer", spawned: "Spawnato!", kill: "Ucciso", killOpenTitle: "Aperto – chiunque può inserirlo",
+    manualTitle: "Inserisci manualmente l'ora della morte", applyTitle: "Applica l'ora inserita", resetTitle: "Azzera",
+    lockedTitle: "Aperto a tutti {min} min. dopo lo spawn – oppure login gilda", from: "dalle {t}",
+    enterTime: "Inserisci un orario.", clock: "Ora: ",
+    warnNotify: "{label} spawna tra {min} min.!", spawnNotify: "{label} è appena spawnato!",
+    notifUnsupported: "Il tuo browser non supporta le notifiche.", notifOn: "Notifiche attivate!", notifOff: "Notifiche non consentite.",
+    confirmReset: "Azzerare tutti i timer per TUTTI i giocatori?", pwPrompt: "Password della gilda:", wrongPw: "Password errata.",
+    loginFailed: "Login non riuscito: ", saveFailed: "Salvataggio non riuscito: ", dbError: "● Errore del database: ",
+    live: "● Live – timer condivisi con tutti", offline: "● Offline – riconnessione…",
+    ele: { fire: "Fuoco", earth: "Terra", undead: "Non morto", neutral: "Neutro", shadow: "Ombra" },
+    race: { insect: "Insetto", demon: "Demone", demihuman: "Semi-umano", undead: "Non morto", brute: "Bestia" },
+    size: { medium: "Medio", large: "Grande" },
+  },
+};
+let L = I18N.de;
+const T = (key, vars = {}) => (L[key] ?? I18N.de[key]).replace(/\{(\w+)\}/g, (_, k) => vars[k]);
 const RESPAWN = { pve: 3 * 3600e3, pvp: 2 * 3600e3 };
 const STORE = "roZeroMvpTimer_v1";
 
@@ -135,6 +259,8 @@ let notified = JSON.parse(localStorage.getItem(STORE + "_notified") || "{}"); //
 let serverOffset = 0; // Korrektur, falls die PC-Uhr falsch geht
 const now = () => Date.now() + serverOffset;
 let settings = JSON.parse(localStorage.getItem(STORE + "_settings") || '{"warnMin":5,"sound":true,"sort":true,"filter":"all"}');
+if (!I18N[settings.lang]) settings.lang = Object.keys(I18N).find(k => (navigator.language || "").toLowerCase().startsWith(k)) || "de";
+L = I18N[settings.lang];
 
 const pendingTimes = {}; // eingetippte, noch nicht übernommene Uhrzeiten
 const $ = s =>document.querySelector(s);
@@ -142,9 +268,9 @@ const save = () => {
   localStorage.setItem(STORE + "_notified", JSON.stringify(notified));
   localStorage.setItem(STORE + "_settings", JSON.stringify(settings));
 };
-const fail = e => alert("Speichern fehlgeschlagen: " + e.message);
+const fail = e => alert(T("saveFailed") + e.message);
 
-const fmtTime = ms => new Date(ms).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const fmtTime = ms => new Date(ms).toLocaleTimeString(L.locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 const fmtDur = ms => {
   const neg = ms < 0; ms = Math.abs(ms);
   const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3), s = Math.floor(ms % 60e3 / 1e3);
@@ -168,8 +294,8 @@ function notify(text) {
   if ("Notification" in window && Notification.permission === "granted") new Notification("MVP Timer", { body: text });
 }
 
-function setKill(id, when) {
-  set(ref(db, "timers/" + id), { kill: Math.round(when) }).catch(fail);
+function setKill(id, when, src = "death") {
+  set(ref(db, "timers/" + id), { kill: Math.round(when), src }).catch(fail);
 }
 function clearKill(id) {
   remove(ref(db, "timers/" + id)).catch(fail);
@@ -193,34 +319,39 @@ function render() {
   for (const e of list) {
     const st = state[e.id];
     const tr = document.createElement("tr");
-    let killTxt = "—", spawnTxt = "—", cd = '<span class="countdown idle">Kein Timer</span>';
+    let killTxt = "—", spawnTxt = "—", cd = `<span class="countdown idle">${T("noTimer")}</span>`;
     if (!st) tr.className = "idle";
     if (st) {
       const spawn = st.kill + RESPAWN[e.type], left = spawn - t;
-      killTxt = fmtTime(st.kill);
+      const ann = st.src === "announce";
+      killTxt = `${fmtTime(st.kill)}<div class="src ${ann ? "announce" : ""}" title="${T(ann ? "srcAnnounceTitle" : "srcDeathTitle")}">${T(ann ? "srcAnnounce" : "srcDeath")}</div>`;
       spawnTxt = fmtTime(spawn);
-      if (left <= 0) { tr.className = "ready"; cd = `<span class="countdown ready">Gespawnt! <span class="small">(${fmtDur(left)})</span></span>`; }
+      if (left <= 0) { tr.className = "ready"; cd = `<span class="countdown ready">${T("spawned")} <span class="small">(${fmtDur(left)})</span></span>`; }
       else if (left <= settings.warnMin * 60e3) { tr.className = "soon"; cd = `<span class="countdown soon">${fmtDur(left)}</span>`; }
       else cd = `<span class="countdown">${fmtDur(left)}</span>`;
     }
     tr.innerHTML = `
-      <td><div class="mvp"><div class="sprite-box"><img class="sprite" src="sprites/${e.mobId}.png" alt="${e.name}"></div><div><div class="name">${e.name}</div><div class="small">Lv ${e.lvl} · ${e.race} · ${e.size}</div></div></div></td>
-      <td class="hp">${e.hp.toLocaleString("de-DE")}</td>
-      <td><span class="ele ${e.eleKey}">${e.ele}</span></td>
+      <td><div class="mvp"><div class="sprite-box"><img class="sprite" src="sprites/${e.mobId}.png" alt="${e.name}"></div><div><div class="name">${e.name}</div><div class="small">Lv ${e.lvl} · ${L.race[e.race]} · ${L.size[e.size]}</div></div></div></td>
+      <td class="hp">${e.hp.toLocaleString(L.locale)}</td>
+      <td><span class="ele ${e.eleKey}">${L.ele[e.eleKey]} ${e.eleLvl}</span></td>
       <td><span class="badge ${e.type}">${e.type.toUpperCase()}</span> <span class="small">${e.type === "pve" ? "3h" : "2h"}</span></td>
       <td>${killTxt}</td>
       <td>${spawnTxt}</td>
       <td>${cd}</td>
       <td class="actions">${loggedIn ? `
-        <button class="kill" data-act="kill">Getötet</button>
-        <input type="time" step="60" title="Todeszeit manuell eintragen">
-        <button data-act="set" title="Manuelle Zeit übernehmen">✓</button>
-        <button data-act="clear" title="Zurücksetzen">✕</button>`
-      : isOpen(e, t) ? `<button class="kill" data-act="kill" title="Offen – jeder darf eintragen">Getötet</button>`
-      : `<span class="small" title="Erst ${OPEN_AFTER / 60e3} Min. nach Spawn für alle freigegeben – oder Gilden-Login">🔒 ${st ? "ab " + fmtTime(st.kill + RESPAWN[e.type] + OPEN_AFTER) : ""}</span>`}
+        <button class="kill" data-act="kill">${T("kill")}</button>
+        <button class="announce" data-act="announce" title="${T("announceTitle")}">${T("announce")}</button>
+        <input type="time" step="60" title="${T("manualTitle")}">
+        <button data-act="set" title="${T("applyTitle")}">✓</button>
+        <button data-act="clear" title="${T("resetTitle")}">✕</button>`
+      : isOpen(e, t) ? `<button class="kill" data-act="kill" title="${T("killOpenTitle")}">${T("kill")}</button>
+        <button class="announce" data-act="announce" title="${T("announceTitle")}">${T("announce")}</button>`
+      : `<span class="small" title="${T("lockedTitle", { min: OPEN_AFTER / 60e3 })}">🔒 ${st ? T("from", { t: fmtTime(st.kill + RESPAWN[e.type] + OPEN_AFTER) }) : ""}</span>`}
       </td>`;
     const killBtn = tr.querySelector('[data-act=kill]');
     if (killBtn) killBtn.onclick = () => setKill(e.id, now());
+    const annBtn = tr.querySelector('[data-act=announce]');
+    if (annBtn) annBtn.onclick = () => setKill(e.id, now() - ANNOUNCE_DELAY, "announce");
     if (!loggedIn) { tbody.appendChild(tr); continue; }
     const ti = tr.querySelector("input[type=time]");
     ti.value = pendingTimes[e.id] || "";
@@ -228,7 +359,7 @@ function render() {
     tr.querySelector('[data-act=clear]').onclick = () => { delete pendingTimes[e.id]; clearKill(e.id); };
     tr.querySelector('[data-act=set]').onclick = () => {
       const v = tr.querySelector("input[type=time]").value;
-      if (!v) return alert("Bitte eine Uhrzeit eingeben.");
+      if (!v) return alert(T("enterTime"));
       const [h, m] = v.split(":").map(Number);
       const d = new Date(); d.setHours(h, m, 0, 0);
       if (d.getTime() > now()) d.setDate(d.getDate() - 1); // Zeit in der Zukunft = gestern
@@ -241,7 +372,7 @@ function render() {
 
 function tick() {
   const t = now();
-  $("#clock").textContent = "Uhrzeit: " + new Date(now()).toLocaleString("de-DE");
+  $("#clock").textContent = T("clock") + new Date(now()).toLocaleString(L.locale);
   let changed = false;
   for (const e of entries) {
     const st = state[e.id]; if (!st) continue;
@@ -255,10 +386,10 @@ function tick() {
     const left = st.kill + RESPAWN[e.type] - t;
     const label = `${e.name} (${e.type.toUpperCase()})`;
     if (!n.warned && left <= settings.warnMin * 60e3 && left > 0) {
-      n.warned = true; changed = true; beep(1); notify(`${label} spawnt in ${Math.ceil(left / 60e3)} Min.!`);
+      n.warned = true; changed = true; beep(1); notify(T("warnNotify", { label, min: Math.ceil(left / 60e3) }));
     }
     if (!n.spawned && left <= 0) {
-      n.spawned = n.warned = true; changed = true; beep(3); notify(`${label} ist jetzt gespawnt!`);
+      n.spawned = n.warned = true; changed = true; beep(3); notify(T("spawnNotify", { label }));
     }
   }
   if (changed) save();
@@ -283,24 +414,41 @@ $("#warnMin").onchange = e => { settings.warnMin = Math.max(0, +e.target.value |
 $("#sound").onchange = e => { settings.sound = e.target.checked; save(); };
 $("#sortBySpawn").onchange = e => { settings.sort = e.target.checked; save(); render(); };
 $("#notifyBtn").onclick = () => {
-  if (!("Notification" in window)) return alert("Dein Browser unterstützt keine Benachrichtigungen.");
-  Notification.requestPermission().then(p => alert(p === "granted" ? "Benachrichtigungen aktiviert!" : "Benachrichtigungen nicht erlaubt."));
+  if (!("Notification" in window)) return alert(T("notifUnsupported"));
+  Notification.requestPermission().then(p => alert(T(p === "granted" ? "notifOn" : "notifOff")));
 };
-$("#resetAll").onclick = () => { if (confirm("Alle Timer für ALLE Spieler zurücksetzen?")) remove(ref(db, "timers")).catch(fail); };
+$("#resetAll").onclick = () => { if (confirm(T("confirmReset"))) remove(ref(db, "timers")).catch(fail); };
+
+// Sprache
+let syncState = { on: false, key: "connecting", extra: "" };
+function showSync() {
+  $("#sync").className = "sync " + (syncState.on ? "on" : "off");
+  $("#sync").textContent = T(syncState.key) + syncState.extra;
+}
+function applyLang() {
+  L = I18N[settings.lang];
+  document.documentElement.lang = settings.lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T(el.dataset.i18n); });
+  $("#loginBtn").textContent = T(loggedIn ? "logout" : "login");
+  showSync();
+  tick();
+}
+$("#lang").value = settings.lang;
+$("#lang").onchange = e => { settings.lang = e.target.value; save(); applyLang(); };
 
 // Gilden-Login
 onAuthStateChanged(auth, user => {
   loggedIn = !!user;
-  $("#loginBtn").textContent = loggedIn ? "🔓 Gilde (Logout)" : "🔑 Gilden-Login";
+  $("#loginBtn").textContent = T(loggedIn ? "logout" : "login");
   $("#resetAll").style.display = loggedIn ? "" : "none";
   render();
 });
 $("#loginBtn").onclick = () => {
   if (loggedIn) return signOut(auth);
-  const pw = prompt("Gilden-Passwort:");
+  const pw = prompt(T("pwPrompt"));
   if (!pw) return;
   signInWithEmailAndPassword(auth, GUILD_EMAIL, pw).catch(e =>
-    alert(/invalid-credential|wrong-password|user-not-found/.test(e.code) ? "Falsches Passwort." : "Login fehlgeschlagen: " + e.code));
+    alert(/invalid-credential|wrong-password|user-not-found/.test(e.code) ? T("wrongPw") : T("loginFailed") + e.code));
 };
 
 // Live-Sync
@@ -308,16 +456,16 @@ localStorage.removeItem(STORE); // alte, nur lokal gespeicherte Timer
 onValue(ref(db, "timers"), snap => {
   state = snap.val() || {};
   if (!(document.activeElement && document.activeElement.type === "time")) render();
-}, err => { $("#sync").className = "sync off"; $("#sync").textContent = "● Datenbank-Fehler: " + err.message; });
+}, err => { syncState = { on: false, key: "dbError", extra: err.message }; showSync(); });
 onValue(ref(db, ".info/connected"), snap => {
+  if (syncState.key === "dbError") return;
   const on = snap.val() === true;
-  $("#sync").className = "sync " + (on ? "on" : "off");
-  $("#sync").textContent = on ? "● Live – Timer werden mit allen geteilt" : "● Offline – verbinde neu…";
+  syncState = { on, key: on ? "live" : "offline", extra: "" };
+  showSync();
 });
 onValue(ref(db, ".info/serverTimeOffset"), snap => { serverOffset = snap.val() || 0; });
 
-render();
-tick();
+applyLang();
 setInterval(tick, 1000);
 </script>
 </body>
