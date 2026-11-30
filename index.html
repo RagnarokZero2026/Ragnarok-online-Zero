@@ -17,7 +17,7 @@
   .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
   .tabs button.active { background: #3a4155; color: #fff; }
-  main { padding: 20px 24px; max-width: 1100px; margin: 0 auto; }
+  main { padding: 20px 24px; max-width: 1300px; margin: 0 auto; }
   table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
   th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 0 12px; font-weight: 600; }
   td { background: var(--row); padding: 10px 12px; vertical-align: middle; }
@@ -60,8 +60,6 @@
   select { background: #2f3546; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; cursor: pointer; }
   button.announce { background: #2c4a6e; border-color: #3a6190; }
   button.announce:hover { background: #3a6190; }
-  .src { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .src.announce { color: var(--ready); }
   .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .sync { font-size: 12px; margin-top: 4px; }
   .sync.on { color: var(--pve); } .sync.off { color: var(--pvp); }
@@ -104,7 +102,7 @@
 <main>
   <table>
     <thead>
-      <tr><th>MVP</th><th data-i18n="thHp"></th><th data-i18n="thEle"></th><th data-i18n="thMap"></th><th data-i18n="thKill"></th><th data-i18n="thSpawn"></th><th data-i18n="thLeft"></th><th data-i18n="thAction"></th></tr>
+      <tr><th>MVP</th><th data-i18n="thHp"></th><th data-i18n="thEle"></th><th data-i18n="thMap"></th><th data-i18n="thKill"></th><th data-i18n="thAnn"></th><th data-i18n="thLeftKill"></th><th data-i18n="thLeftAnn"></th><th data-i18n="thAction"></th></tr>
     </thead>
     <tbody id="list"></tbody>
   </table>
@@ -119,14 +117,14 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // Web-API-Key aus Firebase (Projekteinstellungen → Allgemein → Meine Apps). Nicht geheim.
 const API_KEY = "AIzaSyBkTGCXvkDtki9uyGNmWcervU96_c-8xmY";
 // Gemeinsamer Gilden-Account (Firebase Authentication → Nutzer). Das Passwort ist das Gilden-Passwort.
 const GUILD_EMAIL = "unity@gmail.com";
-const ANNOUNCE_DELAY = 10 * 60e3; // öffentliche Ansage kommt 10 Min. nach dem Tod
+const ANNOUNCE_DELAY = 10 * 60e3; // öffentliche Ansage kommt 10 Min. nach dem Tod → Ansage-Timer rechnet Ansage − 10 Min.
 const OPEN_AFTER = 30 * 60e3; // so lange nach Spawn darf jeder ohne Passwort eintragen
 const PUBLIC_MAX_AGE = 3 * 3600e3; // ohne Login: manuelle Zeit höchstens so weit in der Vergangenheit (muss zu database.rules.json passen)
 
@@ -154,10 +152,10 @@ const I18N = {
   de: {
     locale: "de-DE", cancel: "Abbrechen",
     tooOld: "Ohne Gilden-Login darf die Zeit höchstens {h} Std. zurückliegen.", beforeSpawn: "Die Zeit liegt vor dem letzten Spawn ({t}) – das kann nicht stimmen.",
-    announce: "📢 Ansage", announceTitle: "Öffentliche Ansage gesehen – Todeszeit = jetzt − 10 Min.", srcDeath: "☠️ Tod", srcAnnounce: "📢 Ansage", srcDeathTitle: "Todeszeit direkt eingetragen", srcAnnounceTitle: "Aus öffentlicher Ansage berechnet (Ansage − 10 Min.)", connecting: "● Verbinde mit Datenbank…", all: "Alle", sortBySpawn: "Nach Spawn sortieren",
+    announce: "📢 Ansage", announceTitle: "Öffentliche Ansage gesehen – startet den Ansage-Timer (Tod ≈ Ansage − 10 Min.)", spawnAt: "Spawn {t}", connecting: "● Verbinde mit Datenbank…", all: "Alle", sortBySpawn: "Nach Spawn sortieren",
     warn: "Warnung", minBefore: "Min. vorher", sound: "Ton", notifications: "🔔 Benachrichtigungen",
     login: "🔑 Gilden-Login", logout: "🔓 Gilde (Logout)", resetAll: "Alle zurücksetzen",
-    thHp: "HP", thEle: "Element", thMap: "Map", thKill: "Getötet um", thSpawn: "Spawn um", thLeft: "Verbleibend", thAction: "Aktion",
+    thHp: "HP", thEle: "Element", thMap: "Map", thKill: "Getötet um", thAnn: "Ansage um", thLeftKill: "Rest (Tod)", thLeftAnn: "Rest (Ansage)", thAction: "Aktion",
     footer1: "PvE-Respawn: 3 Std. · PvP-Respawn: 2 Std. · Timer werden live mit allen geteilt (Firebase).",
     footer2: "MVP-Stats: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Bilder: divine-pride.net, © Gravity",
     noTimer: "Kein Timer", spawned: "Gespawnt!", kill: "Getötet", killOpenTitle: "Offen – jeder darf eintragen",
@@ -176,10 +174,10 @@ const I18N = {
   en: {
     locale: "en-GB", cancel: "Cancel",
     tooOld: "Without guild login the time may be at most {h} h in the past.", beforeSpawn: "This time is before the last spawn ({t}) – that can't be right.",
-    announce: "📢 Announce", announceTitle: "Public announcement seen – time of death = now − 10 min.", srcDeath: "☠️ Death", srcAnnounce: "📢 Announce", srcDeathTitle: "Time of death entered directly", srcAnnounceTitle: "Calculated from public announcement (announcement − 10 min.)", connecting: "● Connecting to database…", all: "All", sortBySpawn: "Sort by spawn",
+    announce: "📢 Announce", announceTitle: "Public announcement seen – starts the announce timer (death ≈ announcement − 10 min.)", spawnAt: "Spawn {t}", connecting: "● Connecting to database…", all: "All", sortBySpawn: "Sort by spawn",
     warn: "Warning", minBefore: "min. before", sound: "Sound", notifications: "🔔 Notifications",
     login: "🔑 Guild login", logout: "🔓 Guild (logout)", resetAll: "Reset all",
-    thHp: "HP", thEle: "Element", thMap: "Map", thKill: "Killed at", thSpawn: "Spawns at", thLeft: "Remaining", thAction: "Action",
+    thHp: "HP", thEle: "Element", thMap: "Map", thKill: "Killed at", thAnn: "Announced at", thLeftKill: "Left (death)", thLeftAnn: "Left (announce)", thAction: "Action",
     footer1: "PvE respawn: 3 h · PvP respawn: 2 h · Timers are shared live with everyone (Firebase).",
     footer2: "MVP stats: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Images: divine-pride.net, © Gravity",
     noTimer: "No timer", spawned: "Spawned!", kill: "Killed", killOpenTitle: "Open – anyone can enter it",
@@ -198,10 +196,10 @@ const I18N = {
   tr: {
     locale: "tr-TR", cancel: "İptal",
     tooOld: "Lonca girişi olmadan saat en fazla {h} sa. geriye gidebilir.", beforeSpawn: "Bu saat son doğuştan ({t}) önce – bu doğru olamaz.",
-    announce: "📢 Duyuru", announceTitle: "Genel duyuru görüldü – ölüm saati = şimdi − 10 dk.", srcDeath: "☠️ Ölüm", srcAnnounce: "📢 Duyuru", srcDeathTitle: "Ölüm saati doğrudan girildi", srcAnnounceTitle: "Genel duyurudan hesaplandı (duyuru − 10 dk.)", connecting: "● Veritabanına bağlanılıyor…", all: "Tümü", sortBySpawn: "Doğuşa göre sırala",
+    announce: "📢 Duyuru", announceTitle: "Genel duyuru görüldü – duyuru zamanlayıcısını başlatır (ölüm ≈ duyuru − 10 dk.)", spawnAt: "Doğuş {t}", connecting: "● Veritabanına bağlanılıyor…", all: "Tümü", sortBySpawn: "Doğuşa göre sırala",
     warn: "Uyarı", minBefore: "dk. önce", sound: "Ses", notifications: "🔔 Bildirimler",
     login: "🔑 Lonca girişi", logout: "🔓 Lonca (çıkış)", resetAll: "Tümünü sıfırla",
-    thHp: "HP", thEle: "Element", thMap: "Harita", thKill: "Öldürülme", thSpawn: "Doğuş", thLeft: "Kalan", thAction: "İşlem",
+    thHp: "HP", thEle: "Element", thMap: "Harita", thKill: "Öldürülme", thAnn: "Duyuru", thLeftKill: "Kalan (ölüm)", thLeftAnn: "Kalan (duyuru)", thAction: "İşlem",
     footer1: "PvE yeniden doğma: 3 sa. · PvP yeniden doğma: 2 sa. · Zamanlayıcılar herkesle canlı paylaşılır (Firebase).",
     footer2: "MVP istatistikleri: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Görseller: divine-pride.net, © Gravity",
     noTimer: "Zamanlayıcı yok", spawned: "Doğdu!", kill: "Öldürüldü", killOpenTitle: "Açık – herkes girebilir",
@@ -220,10 +218,10 @@ const I18N = {
   fr: {
     locale: "fr-FR", cancel: "Annuler",
     tooOld: "Sans connexion guilde, l'heure ne peut pas remonter à plus de {h} h.", beforeSpawn: "Cette heure est avant la dernière apparition ({t}) – ce n'est pas possible.",
-    announce: "📢 Annonce", announceTitle: "Annonce publique vue – heure de mort = maintenant − 10 min.", srcDeath: "☠️ Mort", srcAnnounce: "📢 Annonce", srcDeathTitle: "Heure de mort saisie directement", srcAnnounceTitle: "Calculé à partir de l'annonce publique (annonce − 10 min.)", connecting: "● Connexion à la base de données…", all: "Tous", sortBySpawn: "Trier par apparition",
+    announce: "📢 Annonce", announceTitle: "Annonce publique vue – lance le timer d'annonce (mort ≈ annonce − 10 min.)", spawnAt: "Apparition {t}", connecting: "● Connexion à la base de données…", all: "Tous", sortBySpawn: "Trier par apparition",
     warn: "Alerte", minBefore: "min. avant", sound: "Son", notifications: "🔔 Notifications",
     login: "🔑 Connexion guilde", logout: "🔓 Guilde (déconnexion)", resetAll: "Tout réinitialiser",
-    thHp: "PV", thEle: "Élément", thMap: "Carte", thKill: "Tué à", thSpawn: "Apparition à", thLeft: "Restant", thAction: "Action",
+    thHp: "PV", thEle: "Élément", thMap: "Carte", thKill: "Tué à", thAnn: "Annoncé à", thLeftKill: "Restant (mort)", thLeftAnn: "Restant (annonce)", thAction: "Action",
     footer1: "Réapparition PvE : 3 h · Réapparition PvP : 2 h · Les timers sont partagés en direct avec tout le monde (Firebase).",
     footer2: "Stats MVP : midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Images : divine-pride.net, © Gravity",
     noTimer: "Aucun timer", spawned: "Apparu !", kill: "Tué", killOpenTitle: "Ouvert – tout le monde peut le saisir",
@@ -242,10 +240,10 @@ const I18N = {
   it: {
     locale: "it-IT", cancel: "Annulla",
     tooOld: "Senza login gilda l'orario può essere al massimo {h} ore fa.", beforeSpawn: "Questo orario è prima dell'ultimo spawn ({t}) – non può essere giusto.",
-    announce: "📢 Annuncio", announceTitle: "Annuncio pubblico visto – ora della morte = adesso − 10 min.", srcDeath: "☠️ Morte", srcAnnounce: "📢 Annuncio", srcDeathTitle: "Ora della morte inserita direttamente", srcAnnounceTitle: "Calcolato dall'annuncio pubblico (annuncio − 10 min.)", connecting: "● Connessione al database…", all: "Tutti", sortBySpawn: "Ordina per spawn",
+    announce: "📢 Annuncio", announceTitle: "Annuncio pubblico visto – avvia il timer dell'annuncio (morte ≈ annuncio − 10 min.)", spawnAt: "Spawn {t}", connecting: "● Connessione al database…", all: "Tutti", sortBySpawn: "Ordina per spawn",
     warn: "Avviso", minBefore: "min. prima", sound: "Suono", notifications: "🔔 Notifiche",
     login: "🔑 Login gilda", logout: "🔓 Gilda (logout)", resetAll: "Azzera tutto",
-    thHp: "HP", thEle: "Elemento", thMap: "Mappa", thKill: "Ucciso alle", thSpawn: "Spawn alle", thLeft: "Rimanente", thAction: "Azione",
+    thHp: "HP", thEle: "Elemento", thMap: "Mappa", thKill: "Ucciso alle", thAnn: "Annunciato alle", thLeftKill: "Rimanente (morte)", thLeftAnn: "Rimanente (annuncio)", thAction: "Azione",
     footer1: "Respawn PvE: 3 ore · Respawn PvP: 2 ore · I timer sono condivisi in tempo reale con tutti (Firebase).",
     footer2: "Statistiche MVP: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Immagini: divine-pride.net, © Gravity",
     noTimer: "Nessun timer", spawned: "Spawnato!", kill: "Ucciso", killOpenTitle: "Aperto – chiunque può inserirlo",
@@ -270,8 +268,8 @@ const STORE = "roZeroMvpTimer_v1";
 const entries = [];
 MVPS.forEach(m => ["pve", "pvp"].forEach(type => entries.push({ ...m, mobId: m.id, id: `${m.id}_${type}`, oldId: `${m.name}|${type}`, type })));
 
-let state = {};       // geteilt über Firebase: id -> { kill: ms }
-let notified = JSON.parse(localStorage.getItem(STORE + "_notified") || "{}"); // lokal: id -> { kill, warned, spawned }
+let state = {};       // geteilt über Firebase: id -> { kill: ms (Tod), ann: ms (Ansage) }
+let notified = JSON.parse(localStorage.getItem(STORE + "_notified") || "{}"); // lokal: id -> { spawn, warned, spawned }
 let serverOffset = 0; // Korrektur, falls die PC-Uhr falsch geht
 const now = () => Date.now() + serverOffset;
 let settings = JSON.parse(localStorage.getItem(STORE + "_settings") || '{"warnMin":5,"sound":true,"sort":true,"filter":"all"}');
@@ -314,15 +312,40 @@ function notify(text) {
   if ("Notification" in window && Notification.permission === "granted") new Notification("MVP Timer", { body: text });
 }
 
-function setKill(id, when, src = "death") {
-  set(ref(db, "timers/" + id), { kill: Math.round(when), src }).catch(fail);
+function setKill(id, when) {
+  update(ref(db, "timers/" + id), { kill: Math.round(when), src: null }).catch(fail);
+}
+function setAnn(id, when) {
+  update(ref(db, "timers/" + id), { ann: Math.round(when) }).catch(fail);
+}
+
+// Beide Timer eines MVP: Tod (kill) und Ansage (ann). Ein Timer aus dem vorherigen Spawn-Zyklus wird ausgeblendet.
+function timersOf(e, st) {
+  if (!st) return { kill: null, ann: null, sk: null, sa: null, spawn: null };
+  const R = RESPAWN[e.type];
+  let kill = st.kill ?? null, ann = st.ann ?? null;
+  if (st.src === "announce") { if (ann === null && kill !== null) ann = kill + ANNOUNCE_DELAY; kill = null; } // alter Eintrag vom Ansage-Knopf
+  let sk = kill !== null ? kill + R : null, sa = ann !== null ? ann - ANNOUNCE_DELAY + R : null;
+  if (sk !== null && sa !== null) {
+    if (sk <= ann - ANNOUNCE_DELAY) kill = sk = null;
+    else if (sa <= kill) ann = sa = null;
+  }
+  const spawn = sk === null ? sa : sa === null ? sk : Math.min(sk, sa);
+  return { kill, ann, sk, sa, spawn };
 }
 function clearKill(id) {
   remove(ref(db, "timers/" + id)).catch(fail);
 }
 
-// Ohne Passwort: nur wenn kein Timer läuft oder der MVP seit 30 Min. gespawnt ist
-const isOpen = (e, t) => !state[e.id] || state[e.id].kill + RESPAWN[e.type] + OPEN_AFTER <= t;
+// Ohne Passwort: nur wenn der jeweilige Timer nicht läuft oder der MVP seit 30 Min. gespawnt ist (wie in database.rules.json)
+const killOpenAt = e => { const st = state[e.id]; return st && st.kill != null ? st.kill + RESPAWN[e.type] + OPEN_AFTER : 0; };
+const annOpenAt = e => { const st = state[e.id]; return st && st.ann != null ? st.ann - ANNOUNCE_DELAY + RESPAWN[e.type] + OPEN_AFTER : 0; };
+const cdHtml = (spawn, t, idleText) => {
+  if (spawn === null) return `<span class="countdown idle">${idleText}</span>`;
+  const left = spawn - t;
+  if (left <= 0) return `<span class="countdown ready">${T("spawned")} <span class="small">(${fmtDur(left)})</span></span>`;
+  return `<span class="countdown${left <= settings.warnMin * 60e3 ? " soon" : ""}">${fmtDur(left)}</span>`;
+};
 
 const rowCache = new Map(); // id -> { tr, html } – Zeilen nur neu bauen, wenn sich etwas geändert hat
 function render() {
@@ -330,41 +353,37 @@ function render() {
   const rows = [];
   let list = entries.filter(e => settings.filter === "all" || e.type === settings.filter);
   if (settings.sort) {
-    list = [...list].sort((a, b) => {
-      const sa = state[a.id] ? state[a.id].kill + RESPAWN[a.type] : Infinity;
-      const sb = state[b.id] ? state[b.id].kill + RESPAWN[b.type] : Infinity;
-      return sa - sb;
-    });
+    list = [...list].sort((a, b) => (timersOf(a, state[a.id]).spawn ?? Infinity) - (timersOf(b, state[b.id]).spawn ?? Infinity));
   }
   const tbody = $("#list");
   for (const e of list) {
-    const st = state[e.id];
-    let cls = "idle", killTxt = "—", spawnTxt = "—", cd = `<span class="countdown idle">${T("noTimer")}</span>`;
-    if (st) {
-      cls = "";
-      const spawn = st.kill + RESPAWN[e.type], left = spawn - t;
-      const ann = st.src === "announce";
-      killTxt = `${fmtTime(st.kill)}<div class="src ${ann ? "announce" : ""}" title="${T(ann ? "srcAnnounceTitle" : "srcDeathTitle")}">${T(ann ? "srcAnnounce" : "srcDeath")}</div>`;
-      spawnTxt = fmtTime(spawn);
-      if (left <= 0) { cls = "ready"; cd = `<span class="countdown ready">${T("spawned")} <span class="small">(${fmtDur(left)})</span></span>`; }
-      else if (left <= settings.warnMin * 60e3) { cls = "soon"; cd = `<span class="countdown soon">${fmtDur(left)}</span>`; }
-      else cd = `<span class="countdown">${fmtDur(left)}</span>`;
+    const tm = timersOf(e, state[e.id]);
+    let cls = "idle";
+    if (tm.spawn !== null) {
+      const left = tm.spawn - t;
+      cls = left <= 0 ? "ready" : left <= settings.warnMin * 60e3 ? "soon" : "";
     }
+    const timeTxt = (at, spawn) => at === null ? "—" : `${fmtTime(at)}<div class="small">${T("spawnAt", { t: fmtTime(spawn) })}</div>`;
+    const cdk = cdHtml(tm.sk, t, tm.spawn === null ? T("noTimer") : "—");
+    const cda = cdHtml(tm.sa, t, "—");
+    const kOpen = loggedIn || killOpenAt(e) <= t, aOpen = loggedIn || annOpenAt(e) <= t;
+    const lock = (at, icon) => `<span class="small" title="${T("lockedTitle", { min: OPEN_AFTER / 60e3 })}">🔒${icon} ${T("from", { t: fmtTime(at) })}</span>`;
     const html = `
       <td><div class="mvp"><div class="sprite-box"><img class="sprite" src="sprites/${e.mobId}.png" alt="${e.name}"></div><div><div class="name">${e.name}</div><div class="small">Lv ${e.lvl} · ${L.race[e.race]} · ${L.size[e.size]}</div></div></div></td>
       <td class="hp">${e.hp.toLocaleString(L.locale)}</td>
       <td><span class="ele ${e.eleKey}">${L.ele[e.eleKey]} ${e.eleLvl}</span></td>
       <td><span class="badge ${e.type}">${e.type.toUpperCase()}</span> <span class="small">${e.type === "pve" ? "3h" : "2h"}</span></td>
-      <td>${killTxt}</td>
-      <td>${spawnTxt}</td>
-      <td class="cd"></td>
-      <td class="actions">${loggedIn || isOpen(e, t) ? `
-        <button class="kill" data-act="kill"${loggedIn ? "" : ` title="${T("killOpenTitle")}"`}>${T("kill")}</button>
-        <button class="announce" data-act="announce" title="${T("announceTitle")}">${T("announce")}</button>
-        <input type="time" step="60" title="${T("manualTitle")}">
-        <button data-act="set" title="${T("applyTitle")}">✓</button>
-        ${loggedIn ? `<button data-act="clear" title="${T("resetTitle")}">✕</button>` : ""}`
-      : `<span class="small" title="${T("lockedTitle", { min: OPEN_AFTER / 60e3 })}">🔒 ${st ? T("from", { t: fmtTime(st.kill + RESPAWN[e.type] + OPEN_AFTER) }) : ""}</span>`}
+      <td>${timeTxt(tm.kill, tm.sk)}</td>
+      <td>${timeTxt(tm.ann, tm.sa)}</td>
+      <td class="cdk"></td>
+      <td class="cda"></td>
+      <td class="actions">
+        ${kOpen ? `<button class="kill" data-act="kill"${loggedIn ? "" : ` title="${T("killOpenTitle")}"`}>${T("kill")}</button>` : ""}
+        ${aOpen ? `<button class="announce" data-act="announce" title="${T("announceTitle")}">${T("announce")}</button>` : ""}
+        ${kOpen ? `<input type="time" step="60" title="${T("manualTitle")}">
+        <button data-act="set" title="${T("applyTitle")}">✓</button>` : lock(killOpenAt(e), "")}
+        ${aOpen ? "" : lock(annOpenAt(e), "📢")}
+        ${loggedIn ? `<button data-act="clear" title="${T("resetTitle")}">✕</button>` : ""}
       </td>`;
     let c = rowCache.get(e.id);
     const typing = c && c.tr.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
@@ -373,8 +392,9 @@ function render() {
       rowCache.set(e.id, c);
     }
     c.tr.className = cls;
-    const cdCell = c.tr.querySelector(".cd");
-    if (cdCell.innerHTML !== cd) cdCell.innerHTML = cd;
+    const kCell = c.tr.querySelector(".cdk"), aCell = c.tr.querySelector(".cda");
+    if (kCell.innerHTML !== cdk) kCell.innerHTML = cdk;
+    if (aCell.innerHTML !== cda) aCell.innerHTML = cda;
     rows.push(c.tr);
   }
   const kids = tbody.children;
@@ -387,13 +407,13 @@ function buildRow(e, html) {
   const killBtn = tr.querySelector('[data-act=kill]');
   if (killBtn) killBtn.onclick = () => setKill(e.id, now());
   const annBtn = tr.querySelector('[data-act=announce]');
-  if (annBtn) annBtn.onclick = () => setKill(e.id, now() - ANNOUNCE_DELAY, "announce");
+  if (annBtn) annBtn.onclick = () => setAnn(e.id, now());
+  const clearBtn = tr.querySelector('[data-act=clear]');
+  if (clearBtn) clearBtn.onclick = () => { delete pendingTimes[e.id]; clearKill(e.id); };
   const ti = tr.querySelector("input[type=time]");
   if (!ti) return tr;
   ti.value = pendingTimes[e.id] || "";
   ti.oninput = () => { pendingTimes[e.id] = ti.value; };
-  const clearBtn = tr.querySelector('[data-act=clear]');
-  if (clearBtn) clearBtn.onclick = () => { delete pendingTimes[e.id]; clearKill(e.id); };
   tr.querySelector('[data-act=set]').onclick = () => {
     const v = tr.querySelector("input[type=time]").value;
     if (!v) return alert(T("enterTime"));
@@ -403,7 +423,7 @@ function buildRow(e, html) {
     const cur = state[e.id];
     if (!loggedIn) {
       if (d.getTime() < now() - PUBLIC_MAX_AGE) return alert(T("tooOld", { h: PUBLIC_MAX_AGE / 3600e3 }));
-      if (cur && d.getTime() < cur.kill + RESPAWN[e.type]) return alert(T("beforeSpawn", { t: fmtTime(cur.kill + RESPAWN[e.type]) }));
+      if (cur && cur.kill != null && d.getTime() < cur.kill + RESPAWN[e.type]) return alert(T("beforeSpawn", { t: fmtTime(cur.kill + RESPAWN[e.type]) }));
     }
     delete pendingTimes[e.id];
     setKill(e.id, d.getTime());
@@ -417,15 +437,15 @@ function tick() {
   $("#clock").textContent = T("clock") + new Date(now()).toLocaleString(L.locale);
   let changed = false;
   for (const e of entries) {
-    const st = state[e.id]; if (!st) continue;
+    const { spawn } = timersOf(e, state[e.id]); if (spawn === null) continue;
     let n = notified[e.id];
-    if (!n || n.kill !== st.kill) {
+    if (!n || n.spawn !== spawn) {
       // neuer Timer: bereits vergangene Meldungen nicht nachträglich auslösen
-      const l = st.kill + RESPAWN[e.type] - t;
-      n = notified[e.id] = { kill: st.kill, warned: l <= settings.warnMin * 60e3, spawned: l <= 0 };
+      const l = spawn - t;
+      n = notified[e.id] = { spawn, warned: l <= settings.warnMin * 60e3, spawned: l <= 0 };
       changed = true;
     }
-    const left = st.kill + RESPAWN[e.type] - t;
+    const left = spawn - t;
     const label = `${e.name} (${e.type.toUpperCase()})`;
     if (!n.warned && left <= settings.warnMin * 60e3 && left > 0) {
       n.warned = true; changed = true; beep(1); notify(T("warnNotify", { label, min: Math.ceil(left / 60e3) }));
