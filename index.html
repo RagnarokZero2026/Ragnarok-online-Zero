@@ -41,6 +41,7 @@
   .ele.fire { background: #5a2a1c; color: #ff9b73; }
   .ele.earth { background: #4a3b20; color: #e0b56a; }
   .ele.undead { background: #3b2d4a; color: #c9a3ff; }
+  .ele.neutral { background: #3a3a3a; color: #d6d6d6; }
   .ele.shadow { background: #2a2a38; color: #a9a9d6; border: 1px solid #44445e; }
   .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; color: #111; }
   .badge.pve { background: var(--pve); } .badge.pvp { background: var(--pvp); }
@@ -110,15 +111,17 @@ const db = getDatabase(app);
 const auth = getAuth(app);
 let loggedIn = false;
 
-// Stats laut midgardhub.com (Ragnarok Zero Global); GTB, Orc Hero, Osiris, Amon Ra per Sense im Spiel geprüft (MVP_Sense/)
+// Stats laut midgardhub.com (Ragnarok Zero Global); GTB, Moonlight Flower, Orc Hero, Osiris, Amon Ra, Maya, Phreeoni per Sense im Spiel geprüft (MVP_Sense/)
 const MVPS = [
   { id: 1086, name: "Golden Thief Bug", lvl: 45,  hp: 11582990, ele: "Feuer 2",   eleKey: "fire",   race: "Insekt",       size: "Groß" },
-  { id: 1150, name: "Moonlight Flower", lvl: 79,  hp: 24000000, ele: "Feuer 3",   eleKey: "fire",   race: "Dämon",        size: "Mittel" },
+  { id: 1150, name: "Moonlight Flower", lvl: 55,  hp: 12798000, ele: "Feuer 3",   eleKey: "fire",   race: "Dämon",        size: "Mittel" },
   { id: 1087, name: "Orc Hero",         lvl: 60,  hp: 65160000, ele: "Erde 2",    eleKey: "earth",  race: "Demi-Human",   size: "Groß" },
   { id: 1190, name: "Orc Lord",         lvl: 66,  hp: 78757000, ele: "Erde 4",    eleKey: "earth",  race: "Demi-Human",   size: "Groß" },
   { id: 1038, name: "Osiris",           lvl: 68,  hp: 71311190, ele: "Untot 4",   eleKey: "undead", race: "Untot",        size: "Mittel" },
   { id: 1389, name: "Dracula",          lvl: 75,  hp: 52500000, ele: "Schatten 4", eleKey: "shadow", race: "Dämon",       size: "Groß" },
   { id: 1511, name: "Amon Ra",          lvl: 69,  hp: 69621000, ele: "Erde 3",    eleKey: "earth",  race: "Demi-Human",   size: "Groß" },
+  { id: 1159, name: "Phreeoni",         lvl: 71,  hp: 69225000, ele: "Neutral 3", eleKey: "neutral", race: "Tier",        size: "Groß" },
+  { id: 1147, name: "Maya",             lvl: 77,  hp: 71687000, ele: "Erde 4",    eleKey: "earth",  race: "Insekt",       size: "Groß" },
   { id: 1039, name: "Baphomet",         lvl: 105, hp: 91182000, ele: "Schatten 3", eleKey: "shadow", race: "Dämon",       size: "Groß" },
 ];
 const RESPAWN = { pve: 3 * 3600e3, pvp: 2 * 3600e3 };
