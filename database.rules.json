@@ -15,7 +15,9 @@
         "src": {
           ".validate": "newData.val() === 'death' || newData.val() === 'announce'"
         },
-        "$other": { ".validate": false }
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "admin": {
@@ -30,7 +32,32 @@
         "ann": {
           ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() > now - 172800000"
         },
-        "$other": { ".validate": false }
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "chat": {
+      ".read": true,
+      ".write": "auth != null && !newData.exists()",
+      "$msg": {
+        ".write": "(!data.exists() && newData.exists()) || (auth != null && !newData.exists())",
+        ".validate": "newData.hasChildren(['name', 'text', 'ts'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+        },
+        "text": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300"
+        },
+        "ts": {
+          ".validate": "newData.val() === now"
+        },
+        "adm": {
+          ".validate": "auth != null && newData.val() === true"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     }
   }

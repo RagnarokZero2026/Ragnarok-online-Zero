@@ -71,6 +71,24 @@
   dialog::backdrop { background: rgba(0,0,0,.6); }
   dialog input[type=password] { margin-top: 8px; width: 240px; background: #151821; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
   .dlg-buttons { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .chat-toggle { position: fixed; right: 20px; bottom: 20px; z-index: 10; padding: 10px 16px; border-radius: 22px; background: #2c4a6e; border-color: #3a6190; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  .chat-toggle .unread { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 10px; background: var(--pvp); color: #fff; font-size: 12px; font-weight: 700; }
+  .chat { position: fixed; right: 20px; bottom: 74px; z-index: 10; width: min(360px, calc(100vw - 40px)); height: min(480px, calc(100vh - 120px)); display: flex; flex-direction: column;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  .chat[hidden] { display: none; }
+  .chat-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border); font-weight: 600; }
+  .chat-head button { padding: 3px 8px; font-size: 12px; }
+  .chat-log { flex: 1; overflow-y: auto; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .chat-msg { font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+  .chat-msg .meta { font-size: 11px; color: var(--muted); }
+  .chat-msg .nick { font-weight: 600; color: var(--ready); }
+  .chat-msg.adm .nick { color: var(--soon); }
+  .chat-msg.mine .nick { color: var(--pve); }
+  .chat-msg .del { background: none; border: none; color: var(--muted); padding: 0 4px; font-size: 12px; }
+  .chat-msg .del:hover { color: var(--pvp); }
+  .chat-form { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--border); }
+  .chat-form input { background: #151821; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; min-width: 0; }
+  .chat-form .row { display: flex; gap: 6px; } .chat-form .row input { flex: 1; }
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
 </style>
 </head>
@@ -117,11 +135,20 @@
     <div class="dlg-buttons"><button value="ok" id="pwOk"></button><button value="cancel" id="pwCancel" formnovalidate></button></div>
   </form>
 </dialog>
+<button class="chat-toggle" id="chatToggle"><span data-i18n="chat"></span><span class="unread" id="chatUnread" hidden></span></button>
+<section class="chat" id="chat" hidden>
+  <div class="chat-head"><span data-i18n="chat"></span><span><button id="chatClear" hidden data-i18n="chatClear"></button> <button id="chatClose">✕</button></span></div>
+  <div class="chat-log" id="chatLog"></div>
+  <form class="chat-form" id="chatForm" autocomplete="off">
+    <input id="chatName" maxlength="20">
+    <div class="row"><input id="chatText" maxlength="300"><button data-i18n="chatSend"></button></div>
+  </form>
+</section>
 <footer><span data-i18n="footer1"></span><br><span data-i18n="footer2"></span></footer>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, onValue, update, push, remove, query, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // Web-API-Key aus Firebase (Projekteinstellungen → Allgemein → Meine Apps). Nicht geheim.
@@ -153,6 +180,7 @@ const MVPS = [
 // Übersetzungen
 const I18N = {
   de: {
+    chat: "💬 Chat", chatName: "Dein Name", chatMsg: "Nachricht…", chatSend: "Senden", chatEmpty: "Noch keine Nachrichten.", chatClear: "Chat leeren", chatConfirmClear: "Den ganzen Chat für ALLE löschen?", chatNeedName: "Bitte zuerst einen Namen eingeben.", chatDel: "Nachricht löschen", chatSlow: "Bitte kurz warten…",
     pubTitle: "Von Spielern eingetragen – jeder kann ändern", adminTitle: "Admin-Timer – nur mit Gilden-Login änderbar", adminBtnTitle: "Trägt in den Admin-Timer ein",
     locale: "de-DE", cancel: "Abbrechen",
     tooOld: "Ohne Gilden-Login darf die Zeit höchstens {h} Std. zurückliegen.",
@@ -175,6 +203,7 @@ const I18N = {
     size: { medium: "Mittel", large: "Groß" },
   },
   en: {
+    chat: "💬 Chat", chatName: "Your name", chatMsg: "Message…", chatSend: "Send", chatEmpty: "No messages yet.", chatClear: "Clear chat", chatConfirmClear: "Delete the whole chat for EVERYONE?", chatNeedName: "Please enter a name first.", chatDel: "Delete message", chatSlow: "Please wait a moment…",
     pubTitle: "Entered by players – anyone can change it", adminTitle: "Admin timer – only changeable with guild login", adminBtnTitle: "Writes to the admin timer",
     locale: "en-GB", cancel: "Cancel",
     tooOld: "Without guild login the time may be at most {h} h in the past.",
@@ -197,6 +226,7 @@ const I18N = {
     size: { medium: "Medium", large: "Large" },
   },
   tr: {
+    chat: "💬 Sohbet", chatName: "Adın", chatMsg: "Mesaj…", chatSend: "Gönder", chatEmpty: "Henüz mesaj yok.", chatClear: "Sohbeti temizle", chatConfirmClear: "Tüm sohbet HERKES için silinsin mi?", chatNeedName: "Lütfen önce bir ad gir.", chatDel: "Mesajı sil", chatSlow: "Lütfen biraz bekle…",
     pubTitle: "Oyuncular tarafından girildi – herkes değiştirebilir", adminTitle: "Yönetici zamanlayıcısı – yalnızca lonca girişiyle değiştirilebilir", adminBtnTitle: "Yönetici zamanlayıcısına yazar",
     locale: "tr-TR", cancel: "İptal",
     tooOld: "Lonca girişi olmadan saat en fazla {h} sa. geriye gidebilir.",
@@ -219,6 +249,7 @@ const I18N = {
     size: { medium: "Orta", large: "Büyük" },
   },
   fr: {
+    chat: "💬 Chat", chatName: "Ton nom", chatMsg: "Message…", chatSend: "Envoyer", chatEmpty: "Pas encore de messages.", chatClear: "Vider le chat", chatConfirmClear: "Supprimer tout le chat pour TOUT LE MONDE ?", chatNeedName: "Saisis d'abord un nom.", chatDel: "Supprimer le message", chatSlow: "Patiente un instant…",
     pubTitle: "Saisi par les joueurs – tout le monde peut le modifier", adminTitle: "Timer admin – modifiable uniquement avec connexion guilde", adminBtnTitle: "Enregistre dans le timer admin",
     locale: "fr-FR", cancel: "Annuler",
     tooOld: "Sans connexion guilde, l'heure ne peut pas remonter à plus de {h} h.",
@@ -241,6 +272,7 @@ const I18N = {
     size: { medium: "Moyen", large: "Grand" },
   },
   it: {
+    chat: "💬 Chat", chatName: "Il tuo nome", chatMsg: "Messaggio…", chatSend: "Invia", chatEmpty: "Ancora nessun messaggio.", chatClear: "Svuota chat", chatConfirmClear: "Eliminare tutta la chat per TUTTI?", chatNeedName: "Inserisci prima un nome.", chatDel: "Elimina messaggio", chatSlow: "Attendi un attimo…",
     pubTitle: "Inserito dai giocatori – chiunque può modificarlo", adminTitle: "Timer admin – modificabile solo con login gilda", adminBtnTitle: "Scrive nel timer admin",
     locale: "it-IT", cancel: "Annulla",
     tooOld: "Senza login gilda l'orario può essere al massimo {h} ore fa.",
@@ -492,6 +524,9 @@ function applyLang() {
   L = I18N[settings.lang];
   document.documentElement.lang = settings.lang;
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T(el.dataset.i18n); });
+  $("#chatName").placeholder = T("chatName");
+  $("#chatText").placeholder = T("chatMsg");
+  renderChat();
   $("#loginBtn").textContent = T(loggedIn ? "logout" : "login");
   showSync();
   tick();
@@ -504,7 +539,9 @@ onAuthStateChanged(auth, user => {
   loggedIn = !!user;
   $("#loginBtn").textContent = T(loggedIn ? "logout" : "login");
   $("#resetAll").style.display = loggedIn ? "" : "none";
+  $("#chatClear").hidden = !loggedIn;
   render();
+  renderChat();
 });
 $("#loginBtn").onclick = () => {
   if (loggedIn) return signOut(auth);
@@ -541,6 +578,74 @@ onValue(ref(db, ".info/connected"), snap => {
   showSync();
 });
 onValue(ref(db, ".info/serverTimeOffset"), snap => { serverOffset = snap.val() || 0; });
+
+// Live-Chat: jeder kann schreiben, nur Gilden-Login kann löschen
+const CHAT_MAX = 100;
+let chatMsgs = [], chatSeen = Number(localStorage.getItem(STORE + "_chatSeen") || 0), chatFirstLoad = true, chatLastSend = 0;
+$("#chatName").value = localStorage.getItem(STORE + "_chatName") || "";
+const chatOpen = () => !$("#chat").hidden;
+function renderChat() {
+  const log = $("#chatLog"), atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  log.replaceChildren();
+  if (!chatMsgs.length) { const d = document.createElement("div"); d.className = "small"; d.textContent = T("chatEmpty"); log.append(d); }
+  const myName = $("#chatName").value.trim();
+  for (const m of chatMsgs) {
+    const d = document.createElement("div");
+    d.className = "chat-msg" + (m.adm ? " adm" : "") + (m.name === myName ? " mine" : "");
+    const meta = document.createElement("div"); meta.className = "meta";
+    const nick = document.createElement("span"); nick.className = "nick"; nick.textContent = (m.adm ? "👑 " : "") + m.name;
+    meta.append(nick, " · " + new Date(m.ts).toLocaleString(L.locale, { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }));
+    if (loggedIn) {
+      const del = document.createElement("button"); del.className = "del"; del.textContent = "🗑"; del.title = T("chatDel");
+      del.onclick = () => remove(ref(db, "chat/" + m.key)).catch(fail);
+      meta.append(del);
+    }
+    const text = document.createElement("div"); text.textContent = m.text;
+    d.append(meta, text);
+    log.append(d);
+  }
+  if (atBottom || chatOpen()) log.scrollTop = log.scrollHeight;
+  const unread = chatOpen() ? 0 : chatMsgs.filter(m => m.ts > chatSeen && m.name !== myName).length;
+  $("#chatUnread").hidden = !unread;
+  $("#chatUnread").textContent = unread > 99 ? "99+" : unread;
+}
+function markChatSeen() {
+  if (!chatMsgs.length) return;
+  chatSeen = Math.max(chatSeen, chatMsgs[chatMsgs.length - 1].ts);
+  localStorage.setItem(STORE + "_chatSeen", chatSeen);
+}
+$("#chatToggle").onclick = () => {
+  $("#chat").hidden = chatOpen();
+  if (chatOpen()) { markChatSeen(); renderChat(); $("#chatLog").scrollTop = $("#chatLog").scrollHeight; ($("#chatName").value ? $("#chatText") : $("#chatName")).focus(); }
+  else renderChat();
+};
+$("#chatClose").onclick = () => { $("#chat").hidden = true; renderChat(); };
+$("#chatClear").onclick = () => { if (confirm(T("chatConfirmClear"))) remove(ref(db, "chat")).catch(fail); };
+$("#chatName").onchange = () => { localStorage.setItem(STORE + "_chatName", $("#chatName").value.trim()); renderChat(); };
+$("#chatForm").onsubmit = e => {
+  e.preventDefault();
+  const name = $("#chatName").value.trim(), text = $("#chatText").value.trim();
+  if (!name) { alert(T("chatNeedName")); return $("#chatName").focus(); }
+  if (!text) return;
+  if (Date.now() - chatLastSend < 2000) return alert(T("chatSlow"));
+  chatLastSend = Date.now();
+  localStorage.setItem(STORE + "_chatName", name);
+  const msg = { name, text, ts: serverTimestamp() };
+  if (loggedIn) msg.adm = true;
+  push(ref(db, "chat"), msg).catch(fail);
+  $("#chatText").value = "";
+};
+onValue(query(ref(db, "chat"), limitToLast(CHAT_MAX)), snap => {
+  const before = chatMsgs.length ? chatMsgs[chatMsgs.length - 1].ts : 0;
+  chatMsgs = [];
+  snap.forEach(c => { chatMsgs.push({ key: c.key, ...c.val() }); });
+  const myName = $("#chatName").value.trim();
+  const fresh = !chatFirstLoad && chatMsgs.some(m => m.ts > before && m.name !== myName);
+  chatFirstLoad = false;
+  if (chatOpen()) markChatSeen();
+  else if (fresh) beep(1);
+  renderChat();
+});
 
 applyLang();
 setInterval(tick, 1000);
