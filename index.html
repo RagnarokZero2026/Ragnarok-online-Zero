@@ -60,6 +60,10 @@
   select { background: #2f3546; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; cursor: pointer; }
   button.announce { background: #2c4a6e; border-color: #3a6190; }
   button.announce:hover { background: #3a6190; }
+  .tline { display: flex; gap: 6px; align-items: baseline; white-space: nowrap; }
+  .tline + .tline { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
+  .tline .who { font-size: 13px; width: 18px; flex-shrink: 0; }
+  .tline.adm .who { filter: drop-shadow(0 0 3px #f0b429); }
   .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .sync { font-size: 12px; margin-top: 4px; }
   .sync.on { color: var(--pve); } .sync.off { color: var(--pvp); }
@@ -117,7 +121,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // Web-API-Key aus Firebase (Projekteinstellungen → Allgemein → Meine Apps). Nicht geheim.
@@ -125,7 +129,6 @@ const API_KEY = "AIzaSyBkTGCXvkDtki9uyGNmWcervU96_c-8xmY";
 // Gemeinsamer Gilden-Account (Firebase Authentication → Nutzer). Das Passwort ist das Gilden-Passwort.
 const GUILD_EMAIL = "unity@gmail.com";
 const LEGACY_ANNOUNCE_DELAY = 10 * 60e3; // nur für alte Einträge vom Ansage-Knopf (dort wurde Ansage − 10 Min. als Tod gespeichert)
-const OPEN_AFTER = 30 * 60e3; // so lange nach Spawn darf jeder ohne Passwort eintragen
 const PUBLIC_MAX_AGE = 3 * 3600e3; // ohne Login: manuelle Zeit höchstens so weit in der Vergangenheit (muss zu database.rules.json passen)
 
 const app = initializeApp({ apiKey: API_KEY, databaseURL: "https://ro-zero-mvp-timer-default-rtdb.europe-west1.firebasedatabase.app" });
@@ -150,8 +153,9 @@ const MVPS = [
 // Übersetzungen
 const I18N = {
   de: {
+    pubTitle: "Von Spielern eingetragen – jeder kann ändern", adminTitle: "Admin-Timer – nur mit Gilden-Login änderbar", adminBtnTitle: "Trägt in den Admin-Timer ein",
     locale: "de-DE", cancel: "Abbrechen",
-    tooOld: "Ohne Gilden-Login darf die Zeit höchstens {h} Std. zurückliegen.", beforeSpawn: "Die Zeit liegt vor dem letzten Spawn ({t}) – das kann nicht stimmen.",
+    tooOld: "Ohne Gilden-Login darf die Zeit höchstens {h} Std. zurückliegen.",
     announce: "📢 Ansage", announceTitle: "Öffentliche Ansage gesehen – startet den Ansage-Timer (Spawn = Ansage + Respawn-Zeit)", spawnAt: "Spawn {t}", connecting: "● Verbinde mit Datenbank…", all: "Alle", sortBySpawn: "Nach Spawn sortieren",
     warn: "Warnung", minBefore: "Min. vorher", sound: "Ton", notifications: "🔔 Benachrichtigungen",
     login: "🔑 Gilden-Login", logout: "🔓 Gilde (Logout)", resetAll: "Alle zurücksetzen",
@@ -160,7 +164,6 @@ const I18N = {
     footer2: "MVP-Stats: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Bilder: divine-pride.net, © Gravity",
     noTimer: "Kein Timer", spawned: "Gespawnt!", kill: "Getötet", killOpenTitle: "Offen – jeder darf eintragen",
     manualTitle: "Todeszeit manuell eintragen", applyTitle: "Manuelle Zeit übernehmen", resetTitle: "Zurücksetzen",
-    lockedTitle: "Erst {min} Min. nach Spawn für alle freigegeben – oder Gilden-Login", from: "ab {t}",
     enterTime: "Bitte eine Uhrzeit eingeben.", clock: "Uhrzeit: ",
     warnNotify: "{label} spawnt in {min} Min.!", spawnNotify: "{label} ist jetzt gespawnt!",
     notifUnsupported: "Dein Browser unterstützt keine Benachrichtigungen.", notifOn: "Benachrichtigungen aktiviert!", notifOff: "Benachrichtigungen nicht erlaubt.",
@@ -172,8 +175,9 @@ const I18N = {
     size: { medium: "Mittel", large: "Groß" },
   },
   en: {
+    pubTitle: "Entered by players – anyone can change it", adminTitle: "Admin timer – only changeable with guild login", adminBtnTitle: "Writes to the admin timer",
     locale: "en-GB", cancel: "Cancel",
-    tooOld: "Without guild login the time may be at most {h} h in the past.", beforeSpawn: "This time is before the last spawn ({t}) – that can't be right.",
+    tooOld: "Without guild login the time may be at most {h} h in the past.",
     announce: "📢 Announce", announceTitle: "Public announcement seen – starts the announce timer (spawn = announcement + respawn time)", spawnAt: "Spawn {t}", connecting: "● Connecting to database…", all: "All", sortBySpawn: "Sort by spawn",
     warn: "Warning", minBefore: "min. before", sound: "Sound", notifications: "🔔 Notifications",
     login: "🔑 Guild login", logout: "🔓 Guild (logout)", resetAll: "Reset all",
@@ -182,7 +186,6 @@ const I18N = {
     footer2: "MVP stats: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Images: divine-pride.net, © Gravity",
     noTimer: "No timer", spawned: "Spawned!", kill: "Killed", killOpenTitle: "Open – anyone can enter it",
     manualTitle: "Enter time of death manually", applyTitle: "Apply manual time", resetTitle: "Reset",
-    lockedTitle: "Unlocked for everyone {min} min. after spawn – or use guild login", from: "from {t}",
     enterTime: "Please enter a time.", clock: "Time: ",
     warnNotify: "{label} spawns in {min} min.!", spawnNotify: "{label} has spawned!",
     notifUnsupported: "Your browser does not support notifications.", notifOn: "Notifications enabled!", notifOff: "Notifications not allowed.",
@@ -194,8 +197,9 @@ const I18N = {
     size: { medium: "Medium", large: "Large" },
   },
   tr: {
+    pubTitle: "Oyuncular tarafından girildi – herkes değiştirebilir", adminTitle: "Yönetici zamanlayıcısı – yalnızca lonca girişiyle değiştirilebilir", adminBtnTitle: "Yönetici zamanlayıcısına yazar",
     locale: "tr-TR", cancel: "İptal",
-    tooOld: "Lonca girişi olmadan saat en fazla {h} sa. geriye gidebilir.", beforeSpawn: "Bu saat son doğuştan ({t}) önce – bu doğru olamaz.",
+    tooOld: "Lonca girişi olmadan saat en fazla {h} sa. geriye gidebilir.",
     announce: "📢 Duyuru", announceTitle: "Genel duyuru görüldü – duyuru zamanlayıcısını başlatır (doğuş = duyuru + yeniden doğma süresi)", spawnAt: "Doğuş {t}", connecting: "● Veritabanına bağlanılıyor…", all: "Tümü", sortBySpawn: "Doğuşa göre sırala",
     warn: "Uyarı", minBefore: "dk. önce", sound: "Ses", notifications: "🔔 Bildirimler",
     login: "🔑 Lonca girişi", logout: "🔓 Lonca (çıkış)", resetAll: "Tümünü sıfırla",
@@ -204,7 +208,6 @@ const I18N = {
     footer2: "MVP istatistikleri: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Görseller: divine-pride.net, © Gravity",
     noTimer: "Zamanlayıcı yok", spawned: "Doğdu!", kill: "Öldürüldü", killOpenTitle: "Açık – herkes girebilir",
     manualTitle: "Ölüm saatini elle gir", applyTitle: "Girilen saati uygula", resetTitle: "Sıfırla",
-    lockedTitle: "Doğuştan {min} dk. sonra herkese açılır – veya lonca girişi", from: "{t} itibarıyla",
     enterTime: "Lütfen bir saat girin.", clock: "Saat: ",
     warnNotify: "{label} {min} dk. içinde doğuyor!", spawnNotify: "{label} şimdi doğdu!",
     notifUnsupported: "Tarayıcın bildirimleri desteklemiyor.", notifOn: "Bildirimler etkinleştirildi!", notifOff: "Bildirimlere izin verilmedi.",
@@ -216,8 +219,9 @@ const I18N = {
     size: { medium: "Orta", large: "Büyük" },
   },
   fr: {
+    pubTitle: "Saisi par les joueurs – tout le monde peut le modifier", adminTitle: "Timer admin – modifiable uniquement avec connexion guilde", adminBtnTitle: "Enregistre dans le timer admin",
     locale: "fr-FR", cancel: "Annuler",
-    tooOld: "Sans connexion guilde, l'heure ne peut pas remonter à plus de {h} h.", beforeSpawn: "Cette heure est avant la dernière apparition ({t}) – ce n'est pas possible.",
+    tooOld: "Sans connexion guilde, l'heure ne peut pas remonter à plus de {h} h.",
     announce: "📢 Annonce", announceTitle: "Annonce publique vue – lance le timer d'annonce (apparition = annonce + temps de réapparition)", spawnAt: "Apparition {t}", connecting: "● Connexion à la base de données…", all: "Tous", sortBySpawn: "Trier par apparition",
     warn: "Alerte", minBefore: "min. avant", sound: "Son", notifications: "🔔 Notifications",
     login: "🔑 Connexion guilde", logout: "🔓 Guilde (déconnexion)", resetAll: "Tout réinitialiser",
@@ -226,7 +230,6 @@ const I18N = {
     footer2: "Stats MVP : midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Images : divine-pride.net, © Gravity",
     noTimer: "Aucun timer", spawned: "Apparu !", kill: "Tué", killOpenTitle: "Ouvert – tout le monde peut le saisir",
     manualTitle: "Saisir l'heure de mort manuellement", applyTitle: "Appliquer l'heure saisie", resetTitle: "Réinitialiser",
-    lockedTitle: "Ouvert à tous {min} min. après l'apparition – ou connexion guilde", from: "dès {t}",
     enterTime: "Veuillez saisir une heure.", clock: "Heure : ",
     warnNotify: "{label} apparaît dans {min} min. !", spawnNotify: "{label} est apparu !",
     notifUnsupported: "Ton navigateur ne prend pas en charge les notifications.", notifOn: "Notifications activées !", notifOff: "Notifications non autorisées.",
@@ -238,8 +241,9 @@ const I18N = {
     size: { medium: "Moyen", large: "Grand" },
   },
   it: {
+    pubTitle: "Inserito dai giocatori – chiunque può modificarlo", adminTitle: "Timer admin – modificabile solo con login gilda", adminBtnTitle: "Scrive nel timer admin",
     locale: "it-IT", cancel: "Annulla",
-    tooOld: "Senza login gilda l'orario può essere al massimo {h} ore fa.", beforeSpawn: "Questo orario è prima dell'ultimo spawn ({t}) – non può essere giusto.",
+    tooOld: "Senza login gilda l'orario può essere al massimo {h} ore fa.",
     announce: "📢 Annuncio", announceTitle: "Annuncio pubblico visto – avvia il timer dell'annuncio (spawn = annuncio + tempo di respawn)", spawnAt: "Spawn {t}", connecting: "● Connessione al database…", all: "Tutti", sortBySpawn: "Ordina per spawn",
     warn: "Avviso", minBefore: "min. prima", sound: "Suono", notifications: "🔔 Notifiche",
     login: "🔑 Login gilda", logout: "🔓 Gilda (logout)", resetAll: "Azzera tutto",
@@ -248,7 +252,6 @@ const I18N = {
     footer2: "Statistiche MVP: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Immagini: divine-pride.net, © Gravity",
     noTimer: "Nessun timer", spawned: "Spawnato!", kill: "Ucciso", killOpenTitle: "Aperto – chiunque può inserirlo",
     manualTitle: "Inserisci manualmente l'ora della morte", applyTitle: "Applica l'ora inserita", resetTitle: "Azzera",
-    lockedTitle: "Aperto a tutti {min} min. dopo lo spawn – oppure login gilda", from: "dalle {t}",
     enterTime: "Inserisci un orario.", clock: "Ora: ",
     warnNotify: "{label} spawna tra {min} min.!", spawnNotify: "{label} è appena spawnato!",
     notifUnsupported: "Il tuo browser non supporta le notifiche.", notifOn: "Notifiche attivate!", notifOff: "Notifiche non consentite.",
@@ -268,7 +271,8 @@ const STORE = "roZeroMvpTimer_v1";
 const entries = [];
 MVPS.forEach(m => ["pve", "pvp"].forEach(type => entries.push({ ...m, mobId: m.id, id: `${m.id}_${type}`, oldId: `${m.name}|${type}`, type })));
 
-let state = {};       // geteilt über Firebase: id -> { kill: ms (Tod), ann: ms (Ansage) }
+let state = {};       // geteilt über Firebase, jeder darf schreiben: id -> { kill: ms (Tod), ann: ms (Ansage) }
+let adminState = {};  // geteilt über Firebase, nur Gilden-Login darf schreiben: id -> { kill, ann }
 let notified = JSON.parse(localStorage.getItem(STORE + "_notified") || "{}"); // lokal: id -> { spawn, warned, spawned }
 let serverOffset = 0; // Korrektur, falls die PC-Uhr falsch geht
 const now = () => Date.now() + serverOffset;
@@ -312,34 +316,34 @@ function notify(text) {
   if ("Notification" in window && Notification.permission === "granted") new Notification("MVP Timer", { body: text });
 }
 
+// Mit Gilden-Login wird in den Admin-Timer geschrieben, sonst in den öffentlichen
 function setKill(id, when) {
-  update(ref(db, "timers/" + id), { kill: Math.round(when), src: null }).catch(fail);
+  const data = loggedIn ? { kill: Math.round(when) } : { kill: Math.round(when), src: null };
+  update(ref(db, (loggedIn ? "admin/" : "timers/") + id), data).catch(fail);
 }
 function setAnn(id, when) {
-  update(ref(db, "timers/" + id), { ann: Math.round(when) }).catch(fail);
+  update(ref(db, (loggedIn ? "admin/" : "timers/") + id), { ann: Math.round(when) }).catch(fail);
 }
 
-// Beide Timer eines MVP: Tod (kill) und Ansage (ann). Ein Timer aus dem vorherigen Spawn-Zyklus wird ausgeblendet.
-function timersOf(e, st) {
-  if (!st) return { kill: null, ann: null, sk: null, sa: null, spawn: null };
-  const R = RESPAWN[e.type];
-  let kill = st.kill ?? null, ann = st.ann ?? null;
-  if (st.src === "announce") { if (ann === null && kill !== null) ann = kill + LEGACY_ANNOUNCE_DELAY; kill = null; } // alter Eintrag vom Ansage-Knopf
-  let sk = kill !== null ? kill + R : null, sa = ann !== null ? ann + R : null; // Ansage-Timer zählt ab der Ansage
-  if (sk !== null && sa !== null) {
-    if (sk <= ann) kill = sk = null;
-    else if (sa <= kill) ann = sa = null;
-  }
-  const spawn = sk === null ? sa : sa === null ? sk : Math.min(sk, sa);
-  return { kill, ann, sk, sa, spawn };
+// Vier Timer pro MVP: öffentlich (pk/pa) und Admin (ak/aa), jeweils Tod und Ansage. Spawn = Zeit + Respawn.
+// Ein Timer aus einem früheren Spawn-Zyklus (ein anderer Eintrag liegt nach seinem Spawn) wird ausgeblendet.
+function timersOf(e) {
+  const R = RESPAWN[e.type], pub = state[e.id] || {}, adm = adminState[e.id] || {};
+  let pk = pub.kill ?? null, pa = pub.ann ?? null;
+  if (pub.src === "announce") { if (pa === null && pk !== null) pa = pk + LEGACY_ANNOUNCE_DELAY; pk = null; } // alter Eintrag vom Ansage-Knopf
+  const all = [["pk", pk], ["pa", pa], ["ak", adm.kill ?? null], ["aa", adm.ann ?? null]]
+    .filter(([, at]) => at !== null).map(([key, at]) => ({ key, at, spawn: at + R }));
+  const out = { pk: null, pa: null, ak: null, aa: null };
+  all.filter(x => !all.some(y => y !== x && y.at >= x.spawn)).forEach(x => { out[x.key] = x; });
+  const first = (...xs) => { const s = xs.filter(Boolean).map(x => x.spawn); return s.length ? Math.min(...s) : null; };
+  out.adminSpawn = first(out.ak, out.aa);
+  out.spawn = out.adminSpawn ?? first(out.pk, out.pa); // Admin-Timer hat Vorrang für Sortierung und Alarm
+  return out;
 }
 function clearKill(id) {
-  remove(ref(db, "timers/" + id)).catch(fail);
+  update(ref(db), { ["timers/" + id]: null, ["admin/" + id]: null }).catch(fail);
 }
 
-// Ohne Passwort: nur wenn der jeweilige Timer nicht läuft oder der MVP seit 30 Min. gespawnt ist (wie in database.rules.json)
-const killOpenAt = e => { const st = state[e.id]; return st && st.kill != null ? st.kill + RESPAWN[e.type] + OPEN_AFTER : 0; };
-const annOpenAt = e => { const st = state[e.id]; return st && st.ann != null ? st.ann + RESPAWN[e.type] + OPEN_AFTER : 0; };
 const cdHtml = (spawn, t, idleText) => {
   if (spawn === null) return `<span class="countdown idle">${idleText}</span>`;
   const left = spawn - t;
@@ -353,36 +357,39 @@ function render() {
   const rows = [];
   let list = entries.filter(e => settings.filter === "all" || e.type === settings.filter);
   if (settings.sort) {
-    list = [...list].sort((a, b) => (timersOf(a, state[a.id]).spawn ?? Infinity) - (timersOf(b, state[b.id]).spawn ?? Infinity));
+    list = [...list].sort((a, b) => (timersOf(a).spawn ?? Infinity) - (timersOf(b).spawn ?? Infinity));
   }
   const tbody = $("#list");
   for (const e of list) {
-    const tm = timersOf(e, state[e.id]);
+    const tm = timersOf(e);
     let cls = "idle";
     if (tm.spawn !== null) {
       const left = tm.spawn - t;
       cls = left <= 0 ? "ready" : left <= settings.warnMin * 60e3 ? "soon" : "";
     }
-    const timeTxt = (at, spawn) => at === null ? "—" : `${fmtTime(at)}<div class="small">${T("spawnAt", { t: fmtTime(spawn) })}</div>`;
-    const cdk = cdHtml(tm.sk, t, tm.spawn === null ? T("noTimer") : "—");
-    const cda = cdHtml(tm.sa, t, "—");
-    const kOpen = loggedIn || killOpenAt(e) <= t, aOpen = loggedIn || annOpenAt(e) <= t;
-    const lock = (at, icon) => `<span class="small" title="${T("lockedTitle", { min: OPEN_AFTER / 60e3 })}">🔒${icon} ${T("from", { t: fmtTime(at) })}</span>`;
+    // öffentliche Zeile (👥) und Admin-Zeile (👑) untereinander
+    const lines = (p, a, fn, empty) => (!p && !a) ? empty :
+      (p ? `<div class="tline" title="${T("pubTitle")}"><span class="who">👥</span>${fn(p)}</div>` : "") +
+      (a ? `<div class="tline adm" title="${T("adminTitle")}"><span class="who">👑</span>${fn(a)}</div>` : "");
+    const timeTxt = x => `<div>${fmtTime(x.at)}<div class="small">${T("spawnAt", { t: fmtTime(x.spawn) })}</div></div>`;
+    const cdTxt = x => cdHtml(x.spawn, t, "—");
+    const cdk = lines(tm.pk, tm.ak, cdTxt, `<span class="countdown idle">${tm.spawn === null ? T("noTimer") : "—"}</span>`);
+    const cda = lines(tm.pa, tm.aa, cdTxt, `<span class="countdown idle">—</span>`);
+    const btnTitle = loggedIn ? T("adminBtnTitle") : T("pubTitle"), crown = loggedIn ? "👑 " : "";
     const html = `
       <td><div class="mvp"><div class="sprite-box"><img class="sprite" src="sprites/${e.mobId}.png" alt="${e.name}"></div><div><div class="name">${e.name}</div><div class="small">Lv ${e.lvl} · ${L.race[e.race]} · ${L.size[e.size]}</div></div></div></td>
       <td class="hp">${e.hp.toLocaleString(L.locale)}</td>
       <td><span class="ele ${e.eleKey}">${L.ele[e.eleKey]} ${e.eleLvl}</span></td>
       <td><span class="badge ${e.type}">${e.type.toUpperCase()}</span> <span class="small">${e.type === "pve" ? "3h" : "2h"}</span></td>
-      <td>${timeTxt(tm.kill, tm.sk)}</td>
-      <td>${timeTxt(tm.ann, tm.sa)}</td>
+      <td>${lines(tm.pk, tm.ak, timeTxt, "—")}</td>
+      <td>${lines(tm.pa, tm.aa, timeTxt, "—")}</td>
       <td class="cdk"></td>
       <td class="cda"></td>
       <td class="actions">
-        ${kOpen ? `<button class="kill" data-act="kill"${loggedIn ? "" : ` title="${T("killOpenTitle")}"`}>${T("kill")}</button>` : ""}
-        ${aOpen ? `<button class="announce" data-act="announce" title="${T("announceTitle")}">${T("announce")}</button>` : ""}
-        ${kOpen ? `<input type="time" step="60" title="${T("manualTitle")}">
-        <button data-act="set" title="${T("applyTitle")}">✓</button>` : lock(killOpenAt(e), "")}
-        ${aOpen ? "" : lock(annOpenAt(e), "📢")}
+        <button class="kill" data-act="kill" title="${btnTitle}">${crown}${T("kill")}</button>
+        <button class="announce" data-act="announce" title="${T("announceTitle")} · ${btnTitle}">${crown}${T("announce")}</button>
+        <input type="time" step="60" title="${T("manualTitle")} · ${btnTitle}">
+        <button data-act="set" title="${T("applyTitle")}">✓</button>
         ${loggedIn ? `<button data-act="clear" title="${T("resetTitle")}">✕</button>` : ""}
       </td>`;
     let c = rowCache.get(e.id);
@@ -420,11 +427,7 @@ function buildRow(e, html) {
     const [h, m] = v.split(":").map(Number);
     const d = new Date(); d.setHours(h, m, 0, 0);
     if (d.getTime() > now()) d.setDate(d.getDate() - 1); // Zeit in der Zukunft = gestern
-    const cur = state[e.id];
-    if (!loggedIn) {
-      if (d.getTime() < now() - PUBLIC_MAX_AGE) return alert(T("tooOld", { h: PUBLIC_MAX_AGE / 3600e3 }));
-      if (cur && cur.kill != null && d.getTime() < cur.kill + RESPAWN[e.type]) return alert(T("beforeSpawn", { t: fmtTime(cur.kill + RESPAWN[e.type]) }));
-    }
+    if (!loggedIn && d.getTime() < now() - PUBLIC_MAX_AGE) return alert(T("tooOld", { h: PUBLIC_MAX_AGE / 3600e3 }));
     delete pendingTimes[e.id];
     setKill(e.id, d.getTime());
   };
@@ -437,7 +440,7 @@ function tick() {
   $("#clock").textContent = T("clock") + new Date(now()).toLocaleString(L.locale);
   let changed = false;
   for (const e of entries) {
-    const { spawn } = timersOf(e, state[e.id]); if (spawn === null) continue;
+    const { spawn } = timersOf(e); if (spawn === null) continue;
     let n = notified[e.id];
     if (!n || n.spawn !== spawn) {
       // neuer Timer: bereits vergangene Meldungen nicht nachträglich auslösen
@@ -477,7 +480,7 @@ $("#notifyBtn").onclick = () => {
   if (!("Notification" in window)) return alert(T("notifUnsupported"));
   Notification.requestPermission().then(p => alert(T(p === "granted" ? "notifOn" : "notifOff")));
 };
-$("#resetAll").onclick = () => { if (confirm(T("confirmReset"))) remove(ref(db, "timers")).catch(fail); };
+$("#resetAll").onclick = () => { if (confirm(T("confirmReset"))) update(ref(db), { timers: null, admin: null }).catch(fail); };
 
 // Sprache
 let syncState = { on: false, key: "connecting", extra: "" };
@@ -525,6 +528,10 @@ $("#loginDlg").onclose = () => {
 localStorage.removeItem(STORE); // alte, nur lokal gespeicherte Timer
 onValue(ref(db, "timers"), snap => {
   state = snap.val() || {};
+  render();
+}, err => { syncState = { on: false, key: "dbError", extra: err.message }; showSync(); });
+onValue(ref(db, "admin"), snap => {
+  adminState = snap.val() || {};
   render();
 }, err => { syncState = { on: false, key: "dbError", extra: err.message }; showSync(); });
 onValue(ref(db, ".info/connected"), snap => {

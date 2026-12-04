@@ -4,19 +4,31 @@
       ".read": true,
       ".write": "auth != null && !newData.exists()",
       "$id": {
+        ".write": "auth != null || newData.exists()",
+        ".validate": "$id.matches(/^(1086|1150|1087|1190|1038|1389|1511|1159|1147|1039)_(pve|pvp)$/) && (newData.hasChild('kill') || newData.hasChild('ann'))",
+        "kill": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000 && (newData.val() >= now - 10800000 || (auth != null && newData.val() > now - 172800000))"
+        },
+        "ann": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000 && (newData.val() >= now - 10800000 || (auth != null && newData.val() > now - 172800000))"
+        },
+        "src": {
+          ".validate": "newData.val() === 'death' || newData.val() === 'announce'"
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "admin": {
+      ".read": true,
+      ".write": "auth != null && !newData.exists()",
+      "$id": {
         ".write": "auth != null",
         ".validate": "$id.matches(/^(1086|1150|1087|1190|1038|1389|1511|1159|1147|1039)_(pve|pvp)$/) && (newData.hasChild('kill') || newData.hasChild('ann'))",
         "kill": {
-          ".write": "newData.isNumber() && newData.val() >= now - 10800000 && (!data.exists() || ($id.endsWith('_pve') && data.val() + 12600000 <= now && newData.val() >= data.val() + 10800000) || ($id.endsWith('_pvp') && data.val() + 9000000 <= now && newData.val() >= data.val() + 7200000))",
           ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() > now - 172800000"
         },
         "ann": {
-          ".write": "newData.isNumber() && newData.val() >= now - 10800000 && (!data.exists() || ($id.endsWith('_pve') && data.val() + 12600000 <= now && newData.val() >= data.val() + 10800000) || ($id.endsWith('_pvp') && data.val() + 9000000 <= now && newData.val() >= data.val() + 7200000))",
           ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() > now - 172800000"
-        },
-        "src": {
-          ".write": "!newData.exists()",
-          ".validate": "newData.val() === 'death' || newData.val() === 'announce'"
         },
         "$other": { ".validate": false }
       }
