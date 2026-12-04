@@ -11,7 +11,7 @@
           ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() > now - 172800000"
         },
         "ann": {
-          ".write": "newData.isNumber() && newData.val() >= now - 10800000 && (!data.exists() || ($id.endsWith('_pve') && data.val() + 12000000 <= now && newData.val() >= data.val() + 10800000) || ($id.endsWith('_pvp') && data.val() + 8400000 <= now && newData.val() >= data.val() + 7200000))",
+          ".write": "newData.isNumber() && newData.val() >= now - 10800000 && (!data.exists() || ($id.endsWith('_pve') && data.val() + 12600000 <= now && newData.val() >= data.val() + 10800000) || ($id.endsWith('_pvp') && data.val() + 9000000 <= now && newData.val() >= data.val() + 7200000))",
           ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() > now - 172800000"
         },
         "src": {

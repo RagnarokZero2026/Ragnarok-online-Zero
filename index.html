@@ -124,7 +124,7 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from
 const API_KEY = "AIzaSyBkTGCXvkDtki9uyGNmWcervU96_c-8xmY";
 // Gemeinsamer Gilden-Account (Firebase Authentication → Nutzer). Das Passwort ist das Gilden-Passwort.
 const GUILD_EMAIL = "unity@gmail.com";
-const ANNOUNCE_DELAY = 10 * 60e3; // öffentliche Ansage kommt 10 Min. nach dem Tod → Ansage-Timer rechnet Ansage − 10 Min.
+const LEGACY_ANNOUNCE_DELAY = 10 * 60e3; // nur für alte Einträge vom Ansage-Knopf (dort wurde Ansage − 10 Min. als Tod gespeichert)
 const OPEN_AFTER = 30 * 60e3; // so lange nach Spawn darf jeder ohne Passwort eintragen
 const PUBLIC_MAX_AGE = 3 * 3600e3; // ohne Login: manuelle Zeit höchstens so weit in der Vergangenheit (muss zu database.rules.json passen)
 
@@ -152,7 +152,7 @@ const I18N = {
   de: {
     locale: "de-DE", cancel: "Abbrechen",
     tooOld: "Ohne Gilden-Login darf die Zeit höchstens {h} Std. zurückliegen.", beforeSpawn: "Die Zeit liegt vor dem letzten Spawn ({t}) – das kann nicht stimmen.",
-    announce: "📢 Ansage", announceTitle: "Öffentliche Ansage gesehen – startet den Ansage-Timer (Tod ≈ Ansage − 10 Min.)", spawnAt: "Spawn {t}", connecting: "● Verbinde mit Datenbank…", all: "Alle", sortBySpawn: "Nach Spawn sortieren",
+    announce: "📢 Ansage", announceTitle: "Öffentliche Ansage gesehen – startet den Ansage-Timer (Spawn = Ansage + Respawn-Zeit)", spawnAt: "Spawn {t}", connecting: "● Verbinde mit Datenbank…", all: "Alle", sortBySpawn: "Nach Spawn sortieren",
     warn: "Warnung", minBefore: "Min. vorher", sound: "Ton", notifications: "🔔 Benachrichtigungen",
     login: "🔑 Gilden-Login", logout: "🔓 Gilde (Logout)", resetAll: "Alle zurücksetzen",
     thHp: "HP", thEle: "Element", thMap: "Map", thKill: "Getötet um", thAnn: "Ansage um", thLeftKill: "Rest (Tod)", thLeftAnn: "Rest (Ansage)", thAction: "Aktion",
@@ -174,7 +174,7 @@ const I18N = {
   en: {
     locale: "en-GB", cancel: "Cancel",
     tooOld: "Without guild login the time may be at most {h} h in the past.", beforeSpawn: "This time is before the last spawn ({t}) – that can't be right.",
-    announce: "📢 Announce", announceTitle: "Public announcement seen – starts the announce timer (death ≈ announcement − 10 min.)", spawnAt: "Spawn {t}", connecting: "● Connecting to database…", all: "All", sortBySpawn: "Sort by spawn",
+    announce: "📢 Announce", announceTitle: "Public announcement seen – starts the announce timer (spawn = announcement + respawn time)", spawnAt: "Spawn {t}", connecting: "● Connecting to database…", all: "All", sortBySpawn: "Sort by spawn",
     warn: "Warning", minBefore: "min. before", sound: "Sound", notifications: "🔔 Notifications",
     login: "🔑 Guild login", logout: "🔓 Guild (logout)", resetAll: "Reset all",
     thHp: "HP", thEle: "Element", thMap: "Map", thKill: "Killed at", thAnn: "Announced at", thLeftKill: "Left (death)", thLeftAnn: "Left (announce)", thAction: "Action",
@@ -196,7 +196,7 @@ const I18N = {
   tr: {
     locale: "tr-TR", cancel: "İptal",
     tooOld: "Lonca girişi olmadan saat en fazla {h} sa. geriye gidebilir.", beforeSpawn: "Bu saat son doğuştan ({t}) önce – bu doğru olamaz.",
-    announce: "📢 Duyuru", announceTitle: "Genel duyuru görüldü – duyuru zamanlayıcısını başlatır (ölüm ≈ duyuru − 10 dk.)", spawnAt: "Doğuş {t}", connecting: "● Veritabanına bağlanılıyor…", all: "Tümü", sortBySpawn: "Doğuşa göre sırala",
+    announce: "📢 Duyuru", announceTitle: "Genel duyuru görüldü – duyuru zamanlayıcısını başlatır (doğuş = duyuru + yeniden doğma süresi)", spawnAt: "Doğuş {t}", connecting: "● Veritabanına bağlanılıyor…", all: "Tümü", sortBySpawn: "Doğuşa göre sırala",
     warn: "Uyarı", minBefore: "dk. önce", sound: "Ses", notifications: "🔔 Bildirimler",
     login: "🔑 Lonca girişi", logout: "🔓 Lonca (çıkış)", resetAll: "Tümünü sıfırla",
     thHp: "HP", thEle: "Element", thMap: "Harita", thKill: "Öldürülme", thAnn: "Duyuru", thLeftKill: "Kalan (ölüm)", thLeftAnn: "Kalan (duyuru)", thAction: "İşlem",
@@ -218,7 +218,7 @@ const I18N = {
   fr: {
     locale: "fr-FR", cancel: "Annuler",
     tooOld: "Sans connexion guilde, l'heure ne peut pas remonter à plus de {h} h.", beforeSpawn: "Cette heure est avant la dernière apparition ({t}) – ce n'est pas possible.",
-    announce: "📢 Annonce", announceTitle: "Annonce publique vue – lance le timer d'annonce (mort ≈ annonce − 10 min.)", spawnAt: "Apparition {t}", connecting: "● Connexion à la base de données…", all: "Tous", sortBySpawn: "Trier par apparition",
+    announce: "📢 Annonce", announceTitle: "Annonce publique vue – lance le timer d'annonce (apparition = annonce + temps de réapparition)", spawnAt: "Apparition {t}", connecting: "● Connexion à la base de données…", all: "Tous", sortBySpawn: "Trier par apparition",
     warn: "Alerte", minBefore: "min. avant", sound: "Son", notifications: "🔔 Notifications",
     login: "🔑 Connexion guilde", logout: "🔓 Guilde (déconnexion)", resetAll: "Tout réinitialiser",
     thHp: "PV", thEle: "Élément", thMap: "Carte", thKill: "Tué à", thAnn: "Annoncé à", thLeftKill: "Restant (mort)", thLeftAnn: "Restant (annonce)", thAction: "Action",
@@ -240,7 +240,7 @@ const I18N = {
   it: {
     locale: "it-IT", cancel: "Annulla",
     tooOld: "Senza login gilda l'orario può essere al massimo {h} ore fa.", beforeSpawn: "Questo orario è prima dell'ultimo spawn ({t}) – non può essere giusto.",
-    announce: "📢 Annuncio", announceTitle: "Annuncio pubblico visto – avvia il timer dell'annuncio (morte ≈ annuncio − 10 min.)", spawnAt: "Spawn {t}", connecting: "● Connessione al database…", all: "Tutti", sortBySpawn: "Ordina per spawn",
+    announce: "📢 Annuncio", announceTitle: "Annuncio pubblico visto – avvia il timer dell'annuncio (spawn = annuncio + tempo di respawn)", spawnAt: "Spawn {t}", connecting: "● Connessione al database…", all: "Tutti", sortBySpawn: "Ordina per spawn",
     warn: "Avviso", minBefore: "min. prima", sound: "Suono", notifications: "🔔 Notifiche",
     login: "🔑 Login gilda", logout: "🔓 Gilda (logout)", resetAll: "Azzera tutto",
     thHp: "HP", thEle: "Elemento", thMap: "Mappa", thKill: "Ucciso alle", thAnn: "Annunciato alle", thLeftKill: "Rimanente (morte)", thLeftAnn: "Rimanente (annuncio)", thAction: "Azione",
@@ -324,10 +324,10 @@ function timersOf(e, st) {
   if (!st) return { kill: null, ann: null, sk: null, sa: null, spawn: null };
   const R = RESPAWN[e.type];
   let kill = st.kill ?? null, ann = st.ann ?? null;
-  if (st.src === "announce") { if (ann === null && kill !== null) ann = kill + ANNOUNCE_DELAY; kill = null; } // alter Eintrag vom Ansage-Knopf
-  let sk = kill !== null ? kill + R : null, sa = ann !== null ? ann - ANNOUNCE_DELAY + R : null;
+  if (st.src === "announce") { if (ann === null && kill !== null) ann = kill + LEGACY_ANNOUNCE_DELAY; kill = null; } // alter Eintrag vom Ansage-Knopf
+  let sk = kill !== null ? kill + R : null, sa = ann !== null ? ann + R : null; // Ansage-Timer zählt ab der Ansage
   if (sk !== null && sa !== null) {
-    if (sk <= ann - ANNOUNCE_DELAY) kill = sk = null;
+    if (sk <= ann) kill = sk = null;
     else if (sa <= kill) ann = sa = null;
   }
   const spawn = sk === null ? sa : sa === null ? sk : Math.min(sk, sa);
@@ -339,7 +339,7 @@ function clearKill(id) {
 
 // Ohne Passwort: nur wenn der jeweilige Timer nicht läuft oder der MVP seit 30 Min. gespawnt ist (wie in database.rules.json)
 const killOpenAt = e => { const st = state[e.id]; return st && st.kill != null ? st.kill + RESPAWN[e.type] + OPEN_AFTER : 0; };
-const annOpenAt = e => { const st = state[e.id]; return st && st.ann != null ? st.ann - ANNOUNCE_DELAY + RESPAWN[e.type] + OPEN_AFTER : 0; };
+const annOpenAt = e => { const st = state[e.id]; return st && st.ann != null ? st.ann + RESPAWN[e.type] + OPEN_AFTER : 0; };
 const cdHtml = (spawn, t, idleText) => {
   if (spawn === null) return `<span class="countdown idle">${idleText}</span>`;
   const left = spawn - t;
