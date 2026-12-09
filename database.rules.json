@@ -37,6 +37,24 @@
         }
       }
     },
+    "visits": {
+      ".read": "auth != null",
+      "$day": {
+        ".write": "auth != null && !newData.exists()",
+        ".validate": "$day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
+        "$vid": {
+          ".write": "newData.val() === true",
+          ".validate": "$vid.matches(/^[a-z0-9]{8,24}$/) && newData.val() === true"
+        }
+      }
+    },
+    "online": {
+      ".read": "auth != null",
+      "$vid": {
+        ".write": "newData.val() === true || !newData.exists()",
+        ".validate": "$vid.matches(/^[a-z0-9]{8,24}$/) && newData.val() === true"
+      }
+    },
     "chat": {
       ".read": true,
       ".write": "auth != null && !newData.exists()",

@@ -75,7 +75,7 @@
   .chat-toggle .unread { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 10px; background: var(--pvp); color: #fff; font-size: 12px; font-weight: 700; }
   .chat { position: fixed; right: 20px; bottom: 74px; z-index: 10; width: min(360px, calc(100vw - 40px)); height: min(480px, calc(100vh - 120px)); display: flex; flex-direction: column;
     background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
-  .chat[hidden] { display: none; }
+  .chat[hidden], .chat-toggle .unread[hidden] { display: none; }
   .chat-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border); font-weight: 600; }
   .chat-head button { padding: 3px 8px; font-size: 12px; }
   .chat-log { flex: 1; overflow-y: auto; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
@@ -89,7 +89,36 @@
   .chat-form { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--border); }
   .chat-form input { background: #151821; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; min-width: 0; }
   .chat-form .row { display: flex; gap: 6px; } .chat-form .row input { flex: 1; }
-  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px 20px 80px; }
+  .stats { font-size: 12px; margin-top: 4px; color: var(--soon); cursor: help; }
+  .stats[hidden] { display: none; }
+
+  /* Handy-Ansicht: jede MVP als Karte statt Tabellenzeile */
+  @media (max-width: 800px) {
+    header { padding: 12px; gap: 8px; }
+    h1 { font-size: 18px; }
+    .controls { gap: 6px; }
+    main { padding: 10px; }
+    table, tbody, tr, td { display: block; }
+    thead { display: none; }
+    tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 10px; margin-bottom: 10px; padding: 10px 12px;
+      background: var(--row); border-radius: 10px; border: 1px solid transparent; }
+    tr.soon { background: #3a3220; border-color: var(--soon); }
+    tr.ready { background: #1d3446; border-color: var(--ready); }
+    td, tr.soon td, tr.ready td { background: transparent; padding: 0; border-radius: 0 !important; }
+    td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 2px; }
+    td.c-mvp, td.actions { grid-column: span 6; }
+    td.hp, td.c-ele, td.c-map { grid-column: span 2; font-size: 14px; }
+    td.c-kill, td.c-ann, td.cdk, td.cda { grid-column: span 3; }
+    .countdown { font-size: 20px; }
+    .tline { white-space: normal; }
+    td.actions { padding-top: 8px; border-top: 1px solid var(--border); }
+    td.actions button, td.actions input { min-height: 40px; }
+    td.actions button.kill, td.actions button.announce { flex: 1 1 40%; }
+    td.actions input[type=time] { flex: 1 1 auto; }
+    .chat { right: 8px; left: 8px; width: auto; bottom: 70px; height: min(70vh, calc(100vh - 100px)); }
+    .chat-toggle { right: 12px; bottom: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -98,6 +127,7 @@
     <h1>⚔️ RO Zero – MVP Timer</h1>
     <div class="clock" id="clock"></div>
     <div class="sync off" id="sync"></div>
+    <div class="stats" id="stats" hidden></div>
   </div>
   <div class="controls">
     <select id="lang" title="Language">
@@ -148,7 +178,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, onValue, update, push, remove, query, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, onValue, update, push, remove, set, onDisconnect, query, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // Web-API-Key aus Firebase (Projekteinstellungen → Allgemein → Meine Apps). Nicht geheim.
@@ -182,7 +212,7 @@ const I18N = {
   de: {
     chat: "💬 Chat", chatName: "Dein Name", chatMsg: "Nachricht…", chatSend: "Senden", chatEmpty: "Noch keine Nachrichten.", chatClear: "Chat leeren", chatConfirmClear: "Den ganzen Chat für ALLE löschen?", chatNeedName: "Bitte zuerst einen Namen eingeben.", chatDel: "Nachricht löschen", chatSlow: "Bitte kurz warten…",
     pubTitle: "Von Spielern eingetragen – jeder kann ändern", adminTitle: "Admin-Timer – nur mit Gilden-Login änderbar", adminBtnTitle: "Trägt in den Admin-Timer ein",
-    locale: "de-DE", cancel: "Abbrechen",
+    locale: "de-DE", stats: "📊 Jetzt online: {on} · Heute: {today} · Gestern: {yest}", statsTitle: "Besucher pro Tag (jeder Browser zählt einmal am Tag, anonym):", cancel: "Abbrechen",
     tooOld: "Ohne Gilden-Login darf die Zeit höchstens {h} Std. zurückliegen.",
     announce: "📢 Ansage", announceTitle: "Öffentliche Ansage gesehen – startet den Ansage-Timer (Spawn = Ansage + Respawn-Zeit)", spawnAt: "Spawn {t}", connecting: "● Verbinde mit Datenbank…", all: "Alle", sortBySpawn: "Nach Spawn sortieren",
     warn: "Warnung", minBefore: "Min. vorher", sound: "Ton", notifications: "🔔 Benachrichtigungen",
@@ -205,7 +235,7 @@ const I18N = {
   en: {
     chat: "💬 Chat", chatName: "Your name", chatMsg: "Message…", chatSend: "Send", chatEmpty: "No messages yet.", chatClear: "Clear chat", chatConfirmClear: "Delete the whole chat for EVERYONE?", chatNeedName: "Please enter a name first.", chatDel: "Delete message", chatSlow: "Please wait a moment…",
     pubTitle: "Entered by players – anyone can change it", adminTitle: "Admin timer – only changeable with guild login", adminBtnTitle: "Writes to the admin timer",
-    locale: "en-GB", cancel: "Cancel",
+    locale: "en-GB", stats: "📊 Online now: {on} · Today: {today} · Yesterday: {yest}", statsTitle: "Visitors per day (each browser counts once a day, anonymous):", cancel: "Cancel",
     tooOld: "Without guild login the time may be at most {h} h in the past.",
     announce: "📢 Announce", announceTitle: "Public announcement seen – starts the announce timer (spawn = announcement + respawn time)", spawnAt: "Spawn {t}", connecting: "● Connecting to database…", all: "All", sortBySpawn: "Sort by spawn",
     warn: "Warning", minBefore: "min. before", sound: "Sound", notifications: "🔔 Notifications",
@@ -228,7 +258,7 @@ const I18N = {
   tr: {
     chat: "💬 Sohbet", chatName: "Adın", chatMsg: "Mesaj…", chatSend: "Gönder", chatEmpty: "Henüz mesaj yok.", chatClear: "Sohbeti temizle", chatConfirmClear: "Tüm sohbet HERKES için silinsin mi?", chatNeedName: "Lütfen önce bir ad gir.", chatDel: "Mesajı sil", chatSlow: "Lütfen biraz bekle…",
     pubTitle: "Oyuncular tarafından girildi – herkes değiştirebilir", adminTitle: "Yönetici zamanlayıcısı – yalnızca lonca girişiyle değiştirilebilir", adminBtnTitle: "Yönetici zamanlayıcısına yazar",
-    locale: "tr-TR", cancel: "İptal",
+    locale: "tr-TR", stats: "📊 Şu an çevrimiçi: {on} · Bugün: {today} · Dün: {yest}", statsTitle: "Günlük ziyaretçi (her tarayıcı günde bir kez sayılır, anonim):", cancel: "İptal",
     tooOld: "Lonca girişi olmadan saat en fazla {h} sa. geriye gidebilir.",
     announce: "📢 Duyuru", announceTitle: "Genel duyuru görüldü – duyuru zamanlayıcısını başlatır (doğuş = duyuru + yeniden doğma süresi)", spawnAt: "Doğuş {t}", connecting: "● Veritabanına bağlanılıyor…", all: "Tümü", sortBySpawn: "Doğuşa göre sırala",
     warn: "Uyarı", minBefore: "dk. önce", sound: "Ses", notifications: "🔔 Bildirimler",
@@ -251,7 +281,7 @@ const I18N = {
   fr: {
     chat: "💬 Chat", chatName: "Ton nom", chatMsg: "Message…", chatSend: "Envoyer", chatEmpty: "Pas encore de messages.", chatClear: "Vider le chat", chatConfirmClear: "Supprimer tout le chat pour TOUT LE MONDE ?", chatNeedName: "Saisis d'abord un nom.", chatDel: "Supprimer le message", chatSlow: "Patiente un instant…",
     pubTitle: "Saisi par les joueurs – tout le monde peut le modifier", adminTitle: "Timer admin – modifiable uniquement avec connexion guilde", adminBtnTitle: "Enregistre dans le timer admin",
-    locale: "fr-FR", cancel: "Annuler",
+    locale: "fr-FR", stats: "📊 En ligne : {on} · Aujourd'hui : {today} · Hier : {yest}", statsTitle: "Visiteurs par jour (chaque navigateur compte une fois par jour, anonyme) :", cancel: "Annuler",
     tooOld: "Sans connexion guilde, l'heure ne peut pas remonter à plus de {h} h.",
     announce: "📢 Annonce", announceTitle: "Annonce publique vue – lance le timer d'annonce (apparition = annonce + temps de réapparition)", spawnAt: "Apparition {t}", connecting: "● Connexion à la base de données…", all: "Tous", sortBySpawn: "Trier par apparition",
     warn: "Alerte", minBefore: "min. avant", sound: "Son", notifications: "🔔 Notifications",
@@ -274,7 +304,7 @@ const I18N = {
   it: {
     chat: "💬 Chat", chatName: "Il tuo nome", chatMsg: "Messaggio…", chatSend: "Invia", chatEmpty: "Ancora nessun messaggio.", chatClear: "Svuota chat", chatConfirmClear: "Eliminare tutta la chat per TUTTI?", chatNeedName: "Inserisci prima un nome.", chatDel: "Elimina messaggio", chatSlow: "Attendi un attimo…",
     pubTitle: "Inserito dai giocatori – chiunque può modificarlo", adminTitle: "Timer admin – modificabile solo con login gilda", adminBtnTitle: "Scrive nel timer admin",
-    locale: "it-IT", cancel: "Annulla",
+    locale: "it-IT", stats: "📊 Online ora: {on} · Oggi: {today} · Ieri: {yest}", statsTitle: "Visitatori al giorno (ogni browser conta una volta al giorno, anonimo):", cancel: "Annulla",
     tooOld: "Senza login gilda l'orario può essere al massimo {h} ore fa.",
     announce: "📢 Annuncio", announceTitle: "Annuncio pubblico visto – avvia il timer dell'annuncio (spawn = annuncio + tempo di respawn)", spawnAt: "Spawn {t}", connecting: "● Connessione al database…", all: "Tutti", sortBySpawn: "Ordina per spawn",
     warn: "Avviso", minBefore: "min. prima", sound: "Suono", notifications: "🔔 Notifiche",
@@ -409,14 +439,14 @@ function render() {
     const cda = lines(tm.pa, tm.aa, cdTxt, `<span class="countdown idle">—</span>`);
     const btnTitle = loggedIn ? T("adminBtnTitle") : T("pubTitle"), crown = loggedIn ? "👑 " : "";
     const html = `
-      <td><div class="mvp"><div class="sprite-box"><img class="sprite" src="sprites/${e.mobId}.png" alt="${e.name}"></div><div><div class="name">${e.name}</div><div class="small">Lv ${e.lvl} · ${L.race[e.race]} · ${L.size[e.size]}</div></div></div></td>
-      <td class="hp">${e.hp.toLocaleString(L.locale)}</td>
-      <td><span class="ele ${e.eleKey}">${L.ele[e.eleKey]} ${e.eleLvl}</span></td>
-      <td><span class="badge ${e.type}">${e.type.toUpperCase()}</span> <span class="small">${e.type === "pve" ? "3h" : "2h"}</span></td>
-      <td>${lines(tm.pk, tm.ak, timeTxt, "—")}</td>
-      <td>${lines(tm.pa, tm.aa, timeTxt, "—")}</td>
-      <td class="cdk"></td>
-      <td class="cda"></td>
+      <td class="c-mvp"><div class="mvp"><div class="sprite-box"><img class="sprite" src="sprites/${e.mobId}.png" alt="${e.name}"></div><div><div class="name">${e.name}</div><div class="small">Lv ${e.lvl} · ${L.race[e.race]} · ${L.size[e.size]}</div></div></div></td>
+      <td class="hp" data-label="${T("thHp")}">${e.hp.toLocaleString(L.locale)}</td>
+      <td class="c-ele" data-label="${T("thEle")}"><span class="ele ${e.eleKey}">${L.ele[e.eleKey]} ${e.eleLvl}</span></td>
+      <td class="c-map" data-label="${T("thMap")}"><span class="badge ${e.type}">${e.type.toUpperCase()}</span> <span class="small">${e.type === "pve" ? "3h" : "2h"}</span></td>
+      <td class="c-kill" data-label="${T("thKill")}">${lines(tm.pk, tm.ak, timeTxt, "—")}</td>
+      <td class="c-ann" data-label="${T("thAnn")}">${lines(tm.pa, tm.aa, timeTxt, "—")}</td>
+      <td class="cdk" data-label="${T("thLeftKill")}"></td>
+      <td class="cda" data-label="${T("thLeftAnn")}"></td>
       <td class="actions">
         <button class="kill" data-act="kill" title="${btnTitle}">${crown}${T("kill")}</button>
         <button class="announce" data-act="announce" title="${T("announceTitle")} · ${btnTitle}">${crown}${T("announce")}</button>
@@ -490,6 +520,7 @@ function tick() {
     }
   }
   if (changed) save();
+  recordVisit(); // Seite bleibt über Mitternacht offen → neuer Tag zählt neu
   render();
 }
 
@@ -527,6 +558,7 @@ function applyLang() {
   $("#chatName").placeholder = T("chatName");
   $("#chatText").placeholder = T("chatMsg");
   renderChat();
+  renderStats();
   $("#loginBtn").textContent = T(loggedIn ? "logout" : "login");
   showSync();
   tick();
@@ -540,6 +572,7 @@ onAuthStateChanged(auth, user => {
   $("#loginBtn").textContent = T(loggedIn ? "logout" : "login");
   $("#resetAll").style.display = loggedIn ? "" : "none";
   $("#chatClear").hidden = !loggedIn;
+  watchStats();
   render();
   renderChat();
 });
@@ -578,6 +611,51 @@ onValue(ref(db, ".info/connected"), snap => {
   showSync();
 });
 onValue(ref(db, ".info/serverTimeOffset"), snap => { serverOffset = snap.val() || 0; });
+
+// Besucher-Statistik (anonym, keine IPs): jeder Browser bekommt eine zufällige ID und wird pro Tag einmal gezählt
+let visitorId = localStorage.getItem(STORE + "_vid");
+if (!/^[a-z0-9]{8,24}$/.test(visitorId || "")) {
+  visitorId = (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 20);
+  localStorage.setItem(STORE + "_vid", visitorId);
+}
+const dayKey = ms => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }); // JJJJ-MM-TT
+let dbConnected = false, visitDay = null;
+function recordVisit() {
+  const d = dayKey(now());
+  if (!dbConnected || d === visitDay) return;
+  visitDay = d;
+  set(ref(db, `visits/${d}/${visitorId}`), true).catch(() => { visitDay = null; });
+}
+onValue(ref(db, ".info/connected"), snap => {
+  dbConnected = snap.val() === true;
+  if (!dbConnected) return;
+  const me = ref(db, "online/" + visitorId);
+  onDisconnect(me).remove().then(() => set(me, true)).catch(() => {});
+  visitDay = null; recordVisit();
+});
+
+// Nur für Gilden-Login sichtbar: wer ist gerade online, wie viele Besucher pro Tag
+let statsSubs = [], statsData = { on: 0, days: {} };
+function renderStats() {
+  const el = $("#stats");
+  el.hidden = !loggedIn;
+  if (!loggedIn) return;
+  const keys = [...Array(7)].map((_, i) => dayKey(now() - i * 86400e3));
+  const n = k => statsData.days[k] ?? "…";
+  el.textContent = T("stats", { on: statsData.on, today: n(keys[0]), yest: n(keys[1]) });
+  el.title = [T("statsTitle"), ...keys.map(k => `${k}: ${n(k)}`)].join("\n");
+}
+function watchStats() {
+  statsSubs.forEach(u => u()); statsSubs = []; statsData = { on: 0, days: {} };
+  if (loggedIn) {
+    statsSubs.push(onValue(ref(db, "online"), s => { statsData.on = s.size; renderStats(); }));
+    for (let i = 0; i < 7; i++) {
+      const k = dayKey(now() - i * 86400e3);
+      statsSubs.push(onValue(ref(db, "visits/" + k), s => { statsData.days[k] = s.size; renderStats(); }));
+    }
+  }
+  renderStats();
+}
 
 // Live-Chat: jeder kann schreiben, nur Gilden-Login kann löschen
 const CHAT_MAX = 100;
