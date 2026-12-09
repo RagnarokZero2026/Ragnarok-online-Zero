@@ -449,7 +449,7 @@ function render() {
       <td class="cda" data-label="${T("thLeftAnn")}"></td>
       <td class="actions">
         <button class="kill" data-act="kill" title="${btnTitle}">${crown}${T("kill")}</button>
-        <button class="announce" data-act="announce" title="${T("announceTitle")} · ${btnTitle}">${crown}${T("announce")}</button>
+        ${loggedIn ? `<button class="announce" data-act="announce" title="${T("announceTitle")} · ${btnTitle}">${crown}${T("announce")}</button>` : ""}
         <input type="time" step="60" title="${T("manualTitle")} · ${btnTitle}">
         <button data-act="set" title="${T("applyTitle")}">✓</button>
         ${loggedIn ? `<button data-act="clear" title="${T("resetTitle")}">✕</button>` : ""}
