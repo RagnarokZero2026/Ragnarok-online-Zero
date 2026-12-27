@@ -42,6 +42,8 @@
   .ele.earth { background: #4a3b20; color: #e0b56a; }
   .ele.undead { background: #3b2d4a; color: #c9a3ff; }
   .ele.neutral { background: #3a3a3a; color: #d6d6d6; }
+  .ele.water { background: #1c3a5a; color: #7fc4ff; }
+  .ele.wind { background: #1f4a2e; color: #8fe3a8; }
   .ele.shadow { background: #2a2a38; color: #a9a9d6; border: 1px solid #44445e; }
   .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; color: #111; }
   .badge.pve { background: var(--pve); } .badge.pvp { background: var(--pvp); }
@@ -193,7 +195,7 @@ const db = getDatabase(app);
 const auth = getAuth(app);
 let loggedIn = false;
 
-// Stats laut midgardhub.com (Ragnarok Zero Global); GTB, Moonlight Flower, Orc Hero, Osiris, Amon Ra, Maya, Phreeoni per Sense im Spiel geprüft (MVP_Sense/)
+// Stats laut midgardhub.com (Ragnarok Zero Global); GTB, Moonlight Flower, Orc Hero, Osiris, Amon Ra, Maya, Phreeoni, Hatii, Stormy Knight per Sense im Spiel geprüft (MVP_Sense/)
 const MVPS = [
   { id: 1086, name: "Golden Thief Bug", lvl: 45,  hp: 11582990, eleKey: "fire",    eleLvl: 2, race: "insect",    size: "large" },
   { id: 1150, name: "Moonlight Flower", lvl: 55,  hp: 12798000, eleKey: "fire",    eleLvl: 3, race: "demon",     size: "medium" },
@@ -205,6 +207,9 @@ const MVPS = [
   { id: 1159, name: "Phreeoni",         lvl: 71,  hp: 69225000, eleKey: "neutral", eleLvl: 3, race: "brute",     size: "large" },
   { id: 1147, name: "Maya",             lvl: 77,  hp: 71687000, eleKey: "earth",   eleLvl: 4, race: "insect",    size: "large" },
   { id: 1039, name: "Baphomet",         lvl: 105, hp: 91182000, eleKey: "shadow",  eleLvl: 3, race: "demon",     size: "large" },
+  { id: 1046, name: "Doppelganger",     lvl: null, hp: null,    eleKey: "shadow",  eleLvl: 3, race: "demon",     size: "medium" }, // Werte noch nicht per Sense geprüft
+  { id: 1251, name: "Stormy Knight",    lvl: 92,  hp: 87009000, eleKey: "wind",    eleLvl: 4, race: "formless",  size: "large" },
+  { id: 1252, name: "Hatii",            lvl: 98,  hp: 93749250, eleKey: "water",   eleLvl: 4, race: "brute",     size: "large" },
 ];
 
 // Übersetzungen
@@ -228,8 +233,8 @@ const I18N = {
     confirmReset: "Alle Timer für ALLE Spieler zurücksetzen?", pwPrompt: "Gilden-Passwort:", wrongPw: "Falsches Passwort.",
     loginFailed: "Login fehlgeschlagen: ", saveFailed: "Speichern fehlgeschlagen: ", dbError: "● Datenbank-Fehler: ",
     live: "● Live – Timer werden mit allen geteilt", offline: "● Offline – verbinde neu…",
-    ele: { fire: "Feuer", earth: "Erde", undead: "Untot", neutral: "Neutral", shadow: "Schatten" },
-    race: { insect: "Insekt", demon: "Dämon", demihuman: "Demi-Human", undead: "Untot", brute: "Tier" },
+    ele: { fire: "Feuer", earth: "Erde", undead: "Untot", neutral: "Neutral", shadow: "Schatten", water: "Wasser", wind: "Wind" },
+    race: { insect: "Insekt", demon: "Dämon", demihuman: "Demi-Human", undead: "Untot", brute: "Tier", formless: "Formlos" },
     size: { medium: "Mittel", large: "Groß" },
   },
   en: {
@@ -251,8 +256,8 @@ const I18N = {
     confirmReset: "Reset all timers for ALL players?", pwPrompt: "Guild password:", wrongPw: "Wrong password.",
     loginFailed: "Login failed: ", saveFailed: "Saving failed: ", dbError: "● Database error: ",
     live: "● Live – timers are shared with everyone", offline: "● Offline – reconnecting…",
-    ele: { fire: "Fire", earth: "Earth", undead: "Undead", neutral: "Neutral", shadow: "Shadow" },
-    race: { insect: "Insect", demon: "Demon", demihuman: "Demi-Human", undead: "Undead", brute: "Brute" },
+    ele: { fire: "Fire", earth: "Earth", undead: "Undead", neutral: "Neutral", shadow: "Shadow", water: "Water", wind: "Wind" },
+    race: { insect: "Insect", demon: "Demon", demihuman: "Demi-Human", undead: "Undead", brute: "Brute", formless: "Formless" },
     size: { medium: "Medium", large: "Large" },
   },
   tr: {
@@ -274,8 +279,8 @@ const I18N = {
     confirmReset: "TÜM oyuncular için tüm zamanlayıcılar sıfırlansın mı?", pwPrompt: "Lonca şifresi:", wrongPw: "Yanlış şifre.",
     loginFailed: "Giriş başarısız: ", saveFailed: "Kaydetme başarısız: ", dbError: "● Veritabanı hatası: ",
     live: "● Canlı – zamanlayıcılar herkesle paylaşılıyor", offline: "● Çevrimdışı – yeniden bağlanılıyor…",
-    ele: { fire: "Ateş", earth: "Toprak", undead: "Ölümsüz", neutral: "Nötr", shadow: "Gölge" },
-    race: { insect: "Böcek", demon: "İblis", demihuman: "Demi-Human", undead: "Ölümsüz", brute: "Hayvan" },
+    ele: { fire: "Ateş", earth: "Toprak", undead: "Ölümsüz", neutral: "Nötr", shadow: "Gölge", water: "Su", wind: "Rüzgar" },
+    race: { insect: "Böcek", demon: "İblis", demihuman: "Demi-Human", undead: "Ölümsüz", brute: "Hayvan", formless: "Şekilsiz" },
     size: { medium: "Orta", large: "Büyük" },
   },
   fr: {
@@ -297,8 +302,8 @@ const I18N = {
     confirmReset: "Réinitialiser tous les timers pour TOUS les joueurs ?", pwPrompt: "Mot de passe de la guilde :", wrongPw: "Mot de passe incorrect.",
     loginFailed: "Échec de la connexion : ", saveFailed: "Échec de l'enregistrement : ", dbError: "● Erreur de base de données : ",
     live: "● En direct – timers partagés avec tout le monde", offline: "● Hors ligne – reconnexion…",
-    ele: { fire: "Feu", earth: "Terre", undead: "Mort-vivant", neutral: "Neutre", shadow: "Ombre" },
-    race: { insect: "Insecte", demon: "Démon", demihuman: "Demi-humain", undead: "Mort-vivant", brute: "Bête" },
+    ele: { fire: "Feu", earth: "Terre", undead: "Mort-vivant", neutral: "Neutre", shadow: "Ombre", water: "Eau", wind: "Vent" },
+    race: { insect: "Insecte", demon: "Démon", demihuman: "Demi-humain", undead: "Mort-vivant", brute: "Bête", formless: "Informe" },
     size: { medium: "Moyen", large: "Grand" },
   },
   it: {
@@ -320,8 +325,8 @@ const I18N = {
     confirmReset: "Azzerare tutti i timer per TUTTI i giocatori?", pwPrompt: "Password della gilda:", wrongPw: "Password errata.",
     loginFailed: "Login non riuscito: ", saveFailed: "Salvataggio non riuscito: ", dbError: "● Errore del database: ",
     live: "● Live – timer condivisi con tutti", offline: "● Offline – riconnessione…",
-    ele: { fire: "Fuoco", earth: "Terra", undead: "Non morto", neutral: "Neutro", shadow: "Ombra" },
-    race: { insect: "Insetto", demon: "Demone", demihuman: "Semi-umano", undead: "Non morto", brute: "Bestia" },
+    ele: { fire: "Fuoco", earth: "Terra", undead: "Non morto", neutral: "Neutro", shadow: "Ombra", water: "Acqua", wind: "Vento" },
+    race: { insect: "Insetto", demon: "Demone", demihuman: "Semi-umano", undead: "Non morto", brute: "Bestia", formless: "Amorfo" },
     size: { medium: "Medio", large: "Grande" },
   },
 };
@@ -439,8 +444,8 @@ function render() {
     const cda = lines(tm.pa, tm.aa, cdTxt, `<span class="countdown idle">—</span>`);
     const btnTitle = loggedIn ? T("adminBtnTitle") : T("pubTitle"), crown = loggedIn ? "👑 " : "";
     const html = `
-      <td class="c-mvp"><div class="mvp"><div class="sprite-box"><img class="sprite" src="sprites/${e.mobId}.png" alt="${e.name}"></div><div><div class="name">${e.name}</div><div class="small">Lv ${e.lvl} · ${L.race[e.race]} · ${L.size[e.size]}</div></div></div></td>
-      <td class="hp" data-label="${T("thHp")}">${e.hp.toLocaleString(L.locale)}</td>
+      <td class="c-mvp"><div class="mvp"><div class="sprite-box"><img class="sprite" src="sprites/${e.mobId}.png" alt="${e.name}"></div><div><div class="name">${e.name}</div><div class="small">Lv ${e.lvl ?? "?"} · ${L.race[e.race]} · ${L.size[e.size]}</div></div></div></td>
+      <td class="hp" data-label="${T("thHp")}">${e.hp == null ? "?" : e.hp.toLocaleString(L.locale)}</td>
       <td class="c-ele" data-label="${T("thEle")}"><span class="ele ${e.eleKey}">${L.ele[e.eleKey]} ${e.eleLvl}</span></td>
       <td class="c-map" data-label="${T("thMap")}"><span class="badge ${e.type}">${e.type.toUpperCase()}</span> <span class="small">${e.type === "pve" ? "3h" : "2h"}</span></td>
       <td class="c-kill" data-label="${T("thKill")}">${lines(tm.pk, tm.ak, timeTxt, "—")}</td>

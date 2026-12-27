@@ -5,7 +5,7 @@
       ".write": "auth != null && !newData.exists()",
       "$id": {
         ".write": "auth != null || newData.exists()",
-        ".validate": "$id.matches(/^(1086|1150|1087|1190|1038|1389|1511|1159|1147|1039)_(pve|pvp)$/) && (newData.hasChild('kill') || newData.hasChild('ann'))",
+        ".validate": "$id.matches(/^(1086|1150|1087|1190|1038|1389|1511|1159|1147|1039|1046|1251|1252)_(pve|pvp)$/) && (newData.hasChild('kill') || newData.hasChild('ann'))",
         "kill": {
           ".validate": "newData.isNumber() && newData.val() <= now + 60000 && (newData.val() >= now - 10800000 || (auth != null && newData.val() > now - 172800000))"
         },
@@ -25,7 +25,7 @@
       ".write": "auth != null && !newData.exists()",
       "$id": {
         ".write": "auth != null",
-        ".validate": "$id.matches(/^(1086|1150|1087|1190|1038|1389|1511|1159|1147|1039)_(pve|pvp)$/) && (newData.hasChild('kill') || newData.hasChild('ann'))",
+        ".validate": "$id.matches(/^(1086|1150|1087|1190|1038|1389|1511|1159|1147|1039|1046|1251|1252)_(pve|pvp)$/) && (newData.hasChild('kill') || newData.hasChild('ann'))",
         "kill": {
           ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() > now - 172800000"
         },
