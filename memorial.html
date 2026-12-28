@@ -83,7 +83,7 @@
   <a href="#dungeons">Dungeons</a><a href="#ausruestung">Ausrüstung</a><a href="#material">Material &amp; NPCs</a><a href="#verzauberung">Verzauberung</a><a href="#essenzen">Essenzen</a>
 </nav>
 <main>
-  <div class="note"><b>Was ist sicher?</b> Die Werte der Expeditionary-Force-Teile (Lv. 80) stammen aus Screenshots im Spiel. Der Rest kommt von Fan-Seiten, die sich teils auf Taiwan oder Korea stützen. Chancen, Kosten und Belohnungen können auf Global abweichen.</div>
+  <div class="note"><b>Was ist sicher?</b> Die Werte der Expeditionary-Force-Teile (Lv. 80) stammen aus Screenshots im Spiel, Name und Eingang des Undersea Dungeon 2F aus der offiziellen Update-Meldung vom 24.12.2026. Der Rest kommt von Fan-Seiten, die sich teils auf Taiwan oder Korea stützen. Chancen, Kosten und Belohnungen können auf Global abweichen.</div>
 
   <h2 id="dungeons">Dungeons</h2>
   <p class="small">Zutritt einmal am Tag mit Party. Klick auf eine Position kopiert den Navi-Befehl.</p>
@@ -115,7 +115,7 @@
 const $ = s => document.querySelector(s);
 // Materialien: Kürzel -> [Bild-ID, Name]
 const M = {
-  faint: [25424, "Faintly Glowing Crystal"], blue: [25475, "Crystal of Blue Light"], box: [23649, "Jellopy Fragment Box"],
+  faint: [25424, "Faintly Glowing Crystal"], blue: [25475, "Crystal of Blue Light"], crim: [25476, "Crimson Crystal"], box: [23649, "Jellopy Fragment Box"],
   mith: [25429, "Mithril Ore"], relu: [757, "Rough Elunium"], rori: [756, "Rough Oridecon"], elu: [985, "Elunium"], ori: [984, "Oridecon"],
   wind: [992, "Wind of Verdure"], red: [990, "Red Blood"], cry: [991, "Crystal Blue"], green: [993, "Green Live"],
   emerald: [25457, "Cursed Emerald"], opal: [25458, "Shimmering Opal"], saph: [25459, "Sapphire of the Blue Sea"], ruby: [25460, "Ruby Soaked in Blood"],
@@ -145,16 +145,21 @@ const DUNGEONS = [
     tips: ["Alle Eier zerstören, auch in den Seitengängen. Davon hängt ab, ob der Boss erscheint.", "Vor dem letzten Treffer den Bossraum absuchen: Übrige Eier kosten euch die zweite Truhe.", "Aus den Giftflächen herausgehen. Feuer-Resistenz und Gegengift mitnehmen."],
     normal: ["faint"], gear: "Subjugation Team's Ring, Subjugation Team Boots", hard: ["opal", ...HARD],
     mobs: [[3974, "Ancient Thief Bug Egg", 60, 10, "Schatten 1"], [3972, "Sewer Giant Thief Bug", 60, 3330, "Schatten 1"], [3973, "Sewer Thief Bug", 60, 200, "Neutral 3"]] },
-  { name: "Ant Hell", lv: "ab Lv. 70", npc: "Memorial Association Member", pos: "prt_fild06 37/197",
+  { name: "Ant Hell", lv: "ab Lv. 70", npc: "Dimensional Transporter: „Enter Ant Hell 1st Floor“", pos: "prt_fild06 39/196",
     boss: [20076, "Cannibal Maya", 70, 2200000, "Insekt", "Groß", "Erde 4", "Feuer"],
     tips: ["Zuerst alle Giftgeysire stilllegen, dann Maya angreifen.", "Maya hat viel DEF und wenig MDEF: Magie wirkt besser.", "Wenn sie geschwächt ist, mit vollem Schaden angreifen. Gegengift mitnehmen."],
     normal: ["faint", "blue", "box"], hard: ["ruby", ...HARD],
     mobs: [[20077, "Cannibal Deniro", 70, 5000, "Erde 1"], [20078, "Cannibal Vitata", 71, 5000, "Erde 1"], [20079, "Cannibal Andre", 70, 5000, "Erde 1"], [20080, "Cannibal Pierre", 70, 500, "Erde 1"]] },
+  { name: "Undersea Dungeon 2F (Izlude)", isNew: "NEU seit 24.12.", lv: "ab Lv. 80", npc: "Dimensional Transporter: „Enter Izlude 2F“", pos: "prt_fild06 39/196",
+    boss: [20081, "Deepsea Coelacanth", 80, 2200000, "Fisch", "Groß", "Wasser 2", "Wind"],
+    tips: ["So wenige Monster wie möglich töten: Jeder Kill macht die übrigen stärker.", "Auch ein Treffer stärkt die Monster in der Nähe. Nur Gruppen angreifen, die im Weg stehen, und die Hinweise sammeln.", "Alle Gegner sind Wasser: Wind-Schaden, Wasser-Resistenz und Schutz vor Einfrieren mitnehmen."],
+    normal: ["faint", "crim", "box"], hard: ["saph", ...HARD],
+    mobs: [[20083, "Deepsea Merman", 80, 5000, "Wasser 3"], [20084, "Deepsea Obeaune", 80, 5000, "Wasser 2"], [20085, "Deepsea Cornutus", 80, 5000, "Wasser 1"], [20082, "Deepsea Marse", 80, 5000, "Wasser 2"]] },
 ];
 const bossHtml = b => `<div class="boss"><img src="memorial/${b[0]}.png" alt="${b[1]}"><div><h4>👑 ${b[1]}</h4><dl>
   <dt>Level</dt><dd>${b[2]}</dd><dt>HP</dt><dd>${b[3].toLocaleString("de-DE")}</dd><dt>Element</dt><dd>${b[6]}</dd><dt>Schwäche</dt><dd>${b[7]}</dd><dt>Typ</dt><dd>${b[4]}, ${b[5]}</dd></dl></div></div>`;
 $("#dgList").innerHTML = DUNGEONS.map(d => `<article class="card">
-  <div class="head"><h3>${d.name}</h3><span class="lv">${d.lv}</span></div>
+  <div class="head"><h3>${d.name}${d.isNew ? ` <span class="new">${d.isNew}</span>` : ""}</h3><span class="lv">${d.lv}</span></div>
   <p>${d.npc} ${navi(d.pos)}</p>${bossHtml(d.boss)}<ul>${d.tips.map(t => `<li>${t}</li>`).join("")}</ul>
   ${d.days ? `<div class="label">Fragment des Tages</div><div class="chips">${d.days.map(([t, k]) => `<span class="chip"><b>${t}</b>${chip(k)}</span>`).join("")}</div>`
   : `<div class="label">Normal</div>${chips(d.normal)}${d.gear ? `<p>${d.gear}</p>` : ""}
@@ -204,7 +209,7 @@ const SETS = [
   { t: 50, name: "Accessoires aus Edelsteinen", intro: "Verfeinerbar. Je 15 Edelsteine und 10 Mithril beim Suspicious Processor.", items: [
     [28568, "Cursed Emerald Earring", "Accessoire rechts", 3, 50, ["DEX +2, AGI +2", "Ab +7: DEX +2, AGI +2", "Ab +9: Delay −2 % je 25 Base-Level"], { gem: "emerald", src: "Orc's Memory (Schwer)" }],
     [28569, "Shimmering Opal Earrings", "Accessoire rechts", 3, 50, ["INT +2, VIT +2", "Ab +7: INT +2, VIT +2", "Ab +9: variable Zauberzeit −2 % je 25 Base-Level"], { gem: "opal", src: "Prontera Underground Sewer (Schwer)" }],
-    [28570, "Ring of Blue Oath", "Accessoire links", 3, 50, ["INT +2, DEX +2", "Ab +7: INT +2, DEX +2", "Ab +9: Feuer- und Wasser-Magieschaden +1 % je 20 Base-Level"], { gem: "saph", src: "Izlude, laut Roadmap ab Januar 2027" }],
+    [28570, "Ring of Blue Oath", "Accessoire links", 3, 50, ["INT +2, DEX +2", "Ab +7: INT +2, DEX +2", "Ab +9: Feuer- und Wasser-Magieschaden +1 % je 20 Base-Level"], { gem: "saph", src: "Undersea Dungeon 2F (Schwer)" }],
     [28571, "Red Oath Ring", "Accessoire links", 3, 50, ["LUK +2, AGI +2", "Ab +7: LUK +2, AGI +2", "Ab +9: kritischer Schaden +1 % je 20 Base-Level"], { gem: "ruby", src: "Ant Hell (Schwer)" }]] },
   { t: 30, name: "Kopfbedeckungen aus Poring Village", intro: "Beide sitzen unten und verwandeln euch bei physischen Angriffen manchmal 5 Sekunden lang. Dabei lauft ihr schneller (nicht zusammen mit Increase Agility).", items: [
     [19239, "Poring Village Carrot", "Kopf unten", 0, 10, ["Verwandlung in Lunatic"], "Truhe in Poring Village (Glück)"],
