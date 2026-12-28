@@ -32,6 +32,7 @@
   .head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
   .lv { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #3a4155; white-space: nowrap; }
   .new { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--soon); color: #111; }
+  .soon { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 10px; border: 1px dashed var(--soon); color: var(--soon); white-space: nowrap; }
   .navi { font: 13px Consolas, monospace; padding: 2px 8px; }
   .label { margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .chips { display: flex; flex-wrap: wrap; gap: 4px 12px; }
@@ -52,6 +53,7 @@
   .item > img { width: 69px; height: 94px; object-fit: contain; background: #fff; border-radius: 6px; flex-shrink: 0; }
   .item ul { margin: 4px 0; padding: 0; list-style: none; font-size: 14px; }
   .item > div { min-width: 0; }
+  .setfx { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 14px; color: #b9e6cb; }
   .recipe { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 13px; }
   .ess h3 { margin-bottom: 4px; }
   .ess ul { margin: 2px 0 8px; padding-left: 18px; font-size: 14px; }
@@ -89,6 +91,7 @@
 
   <h2 id="ausruestung">Ausrüstung</h2>
   <p class="small">Jede Stufe wird aus der vorherigen hergestellt. Dabei entsteht ein neues Teil: Verfeinerung, Karte und Verzauberung des alten gehen verloren. „ASPD −3 %“ heißt: 3 % weniger Wartezeit nach jedem Angriff, ihr schlagt also schneller zu.</p>
+  <p class="small"><span class="soon">🔒 Noch nicht im Spiel</span> Die Conqueror-Teile (Lv. 90) sind eine Vorschau. Werte und Rezepte stammen aus dem koreanischen Zero, Namen und Zahlen können auf Global abweichen.</p>
   <div class="tools"><input type="search" id="q" placeholder="Teil oder Wert suchen, z. B. MATK" aria-label="Ausrüstung suchen"><span id="tiers" class="chips"></span></div>
   <div id="gear"></div>
   <p id="none" hidden>Nichts gefunden. Anderen Suchbegriff oder „Alle“ wählen.</p>
@@ -99,7 +102,7 @@
   <h2 id="verzauberung">Verzauberung</h2>
   <p>Beim Enchant Guild Staff <span id="enchNpc"></span>. Ein Versuch kostet 100.000 Zeny.</p>
   <p class="small">MidgardHub nennt dafür noch zwei NPCs in prt_in (135/35 und 135/28); zwei andere Quellen nennen prt_fild05. Zurücksetzen klappt zu 70 % gegen Zeny (Quellen: 100.000 oder 10 Mio., also vorher den Preis beim NPC prüfen) oder sicher mit 1 Zelstar. Laut Korea-Quelle kann das Teil beim Zeny-Reset zerbrechen.</p>
-  <p class="small">Die Chancen stammen aus Taiwan. Für die Lv.-80-Teile gibt es noch keine bestätigten Verzauberungsdaten.</p>
+  <p class="small">Die Chancen stammen aus Taiwan. Für die Lv.-80-Teile gibt es noch keine bestätigten Verzauberungsdaten. Lv.-90-Teile (noch nicht im Spiel) haben laut Korea-Quelle drei Verzauberungsplätze statt zwei bei Lv. 80.</p>
   <div class="scroll"><table id="ench"></table></div>
 
   <h2 id="essenzen">Essenzen</h2>
@@ -107,7 +110,7 @@
   <div class="tools" id="essTabs"></div>
   <div class="grid" id="ess"></div>
 </main>
-<footer>Quellen: <a href="https://midgardhub.com/guides/memorial-dungeons">midgardhub.com</a>, <a href="https://ragnadex.com/de/memorial/gear/">ragnadex.com</a>, <a href="https://zerocompass.net/en/memorial-dungeons/">zerocompass.net</a>, eigene Screenshots · Bilder: divine-pride.net, © Gravity<br>Stand: 28.12.2026 · Fan-Seite, nicht mit Gravity verbunden</footer>
+<footer>Quellen: <a href="https://midgardhub.com/guides/memorial-dungeons">midgardhub.com</a>, <a href="https://ragnadex.com/de/memorial/gear/">ragnadex.com</a>, <a href="https://zerocompass.net/en/memorial-dungeons/">zerocompass.net</a>, <a href="https://criatura-academy.com/news/update/13/">criatura-academy.com</a>, eigene Screenshots · Bilder: divine-pride.net, © Gravity<br>Stand: 29.12.2026 · Fan-Seite, nicht mit Gravity verbunden</footer>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -169,6 +172,26 @@ $("#dgList").innerHTML = DUNGEONS.map(d => `<article class="card">
 // Teil: [Bild, Name, Typ, DEF, Gewicht, Werte, Rezept [Ausgangsteil, {Steine}]]
 const rec = (from, stones) => ({ from, stones });
 const SETS = [
+  { t: 90, name: "Conqueror: Nahkampf", bonus: "ATK +30", sum: "ab Gesamt-Verfeinerung 27 (Rüstung, Umhang, Schuhe): ASPD −10 %, kritischer Schaden +4 %, feste Zauberzeit −15 %", items: [
+    [15227, "Conqueror's Mail", "Rüstung", 76, 70, ["STR +2, AGI +2", "MHP +900, MSP +60", "MDEF +5, DEF +50", "Ab +5: DEF +20, MHP +100", "Ab +7: AGI +2"], rec("Expeditionary Force Chain Mail", { C: 6 })],
+    [20874, "Conqueror's Manteau", "Umhang", 20, 50, ["ASPD −7 %", "FLEE +18", "Ab +5: AGI +1", "Ab +7: kritischer Schaden +4 %"], rec("Expeditionary Force Cloak", { X: 6 })],
+    [22157, "Conqueror's Greaves", "Schuhe", 24, 50, ["HP-Regeneration +20 %", "SP-Regeneration +7 %", "Ab +5: STR +2", "Ab +7: ATK +20"], rec("Expeditionary Force Greaves", { C: 6 })],
+    [28546, "Conqueror's Ring", "Accessoire", 0, 10, ["STR +3, AGI +2"], rec("Expeditionary Force Ring", { H: 10 })]] },
+  { t: 90, name: "Conqueror: Fernkampf", bonus: "ATK +30", sum: "ab Gesamt-Verfeinerung 27 (Rüstung, Umhang, Schuhe): ASPD −10 %, physischer Fernkampf-Waffenschaden +4 %, feste Zauberzeit −15 %", items: [
+    [15228, "Conqueror's Cloth", "Rüstung", 71, 65, ["DEX +2, AGI +2", "MHP +700, MSP +80", "MDEF +5, DEF +50", "Ab +5: DEF +20, MSP +20", "Ab +7: DEX +2"], rec("Expeditionary Force Cloth Armor", { C: 3, X: 3 })],
+    [20875, "Conqueror's Cloak", "Umhang", 18, 45, ["ASPD −5 %", "FLEE +25", "Ab +5: ASPD −2 %", "Ab +7: physischer Fernkampfschaden +3 %"], rec("Expeditionary Force Scout Cloak", { C: 3, X: 3 })],
+    [22158, "Conqueror's Boots", "Schuhe", 22, 45, ["HP-Regeneration +18 %", "SP-Regeneration +9 %", "Ab +5: DEX +2", "Ab +7: FLEE +20"], rec("Expeditionary Force Boots", { X: 6 })],
+    [28547, "Conqueror's Glove", "Accessoire", 0, 10, ["DEX +3, AGI +2"], rec("Expeditionary Force Glove", { H: 10 })]] },
+  { t: 90, name: "Conqueror: Magie", bonus: "MATK +30", sum: "ab Gesamt-Verfeinerung 27 (Rüstung, Umhang, Schuhe): MATK +4 %, variable Zauberzeit −10 %, feste Zauberzeit −15 %", items: [
+    [15229, "Conqueror's Robe", "Rüstung", 66, 65, ["INT +2, DEX +2", "MHP +600, MSP +90", "MDEF +5, DEF +50", "Ab +5: DEF +15, MSP +20", "Ab +7: DEX +2"], rec("Expeditionary Force Robe", { W: 6 })],
+    [20876, "Conqueror's Muffler", "Umhang", 16, 45, ["Variable Zauberzeit −5 %", "FLEE +16", "Ab +5: variable Zauberzeit −4 %", "Ab +7: variable Zauberzeit −3 %"], rec("Expeditionary Force Muffler", { W: 3, H: 3 })],
+    [22159, "Conqueror's Shoes", "Schuhe", 18, 45, ["HP-Regeneration +15 %", "SP-Regeneration +12 %", "Ab +5: INT +2", "Ab +7: MATK +20"], rec("Expeditionary Force Shoes", { W: 6 })],
+    [28548, "Conqueror's Magic Ring", "Accessoire", 0, 10, ["INT +3, DEX +2"], rec("Expeditionary Force Magic Ring", { H: 10 })]] },
+  { t: 90, name: "Conqueror: Heilung", bonus: "MATK +30", sum: "ab Gesamt-Verfeinerung 27 (Rüstung, Umhang, Schuhe): Heilmenge +4 %, variable Zauberzeit −10 %, feste Zauberzeit −15 %", items: [
+    [15230, "Conqueror's Dress", "Rüstung", 65, 60, ["INT +2, VIT +2", "MHP +800, MSP +70", "MDEF +5, DEF +50", "Ab +5: DEF +15, MHP +100", "Ab +7: VIT +2"], rec("Expeditionary Force Garb", { W: 3, H: 3 })],
+    [20877, "Conqueror's Cape", "Umhang", 15, 40, ["Variable Zauberzeit −7 %", "FLEE +12", "Ab +5: Resistenz gegen Neutral +3 %", "Ab +7: Resistenz gegen Neutral +4 %"], rec("Expeditionary Force Cape", { H: 6 })],
+    [22160, "Conqueror's Magic Shoes", "Schuhe", 17, 40, ["HP-Regeneration +17 %", "SP-Regeneration +10 %", "Ab +5: Heilmenge +2 %", "Ab +7: Heilmenge +4 %"], rec("Expeditionary Force Magic Shoes", { H: 6 })],
+    [28549, "Conqueror's Necklace", "Accessoire", 0, 10, ["INT +3, VIT +2"], rec("Expeditionary Force Necklace", { H: 10 })]] },
   { t: 80, name: "Expeditionary Force: Nahkampf", bonus: "ATK +25", sum: "ab Gesamt-Verfeinerung 25: ASPD −7 %, kritischer Schaden +2 %, feste Zauberzeit −10 %", items: [
     ["ef-chain-mail", "Expeditionary Force Chain Mail", "Rüstung", null, null, ["STR +1, AGI +1", "MHP +700, MSP +50", "MDEF +5, DEF +40", "Ab +5: DEF +15, MHP +100"], rec("Expedition's Armor", { C: 4 })],
     ["ef-cloak", "Expeditionary Force Cloak", "Umhang", 16, 40, ["ASPD −5 %", "FLEE +15", "Ab +5: AGI +1"], rec("Expedition Manteau", { X: 4 })],
@@ -213,7 +236,7 @@ const SETS = [
     [19239, "Poring Village Carrot", "Kopf unten", 0, 10, ["Verwandlung in Lunatic"], "Truhe in Poring Village (Glück)"],
     [19238, "Poring Village Leek", "Kopf unten", 0, 10, ["Verwandlung in Smokie"], "Truhe in Poring Village (Glück)"]] },
 ];
-const crystalOf = t => t === 80 ? "blue" : "faint";
+const crystalOf = t => ({ 90: "crim", 80: "blue" })[t] || "faint";
 function recipe(r, t) {
   if (typeof r === "string") return `<b>Fundort:</b> ${r}`;
   if (r.gem) return `<div class="chips">${chip(r.gem, 15)}<span>10× Mithril</span></div><b>Edelstein aus:</b> ${r.src}`;
@@ -223,17 +246,23 @@ function total(s) {
   if (!s.items[0][6].stones) return "";
   const sum = {};
   s.items.forEach(i => Object.entries(i[6].stones).forEach(([k, n]) => sum[k] = (sum[k] || 0) + n));
-  return `<div class="label">Material für alle 4 Teile${s.t === 80 ? " (laut ragnadex.com, im Spiel noch nicht geprüft)" : ""}</div><div class="chips">${chip(crystalOf(s.t), s.items.length * 50)}${Object.entries(sum).map(([k, n]) => chip(k, n)).join("")}</div>`;
+  return `<div class="label">Material für alle 4 Teile${s.t === 90 ? " (Korea-Daten, können auf Global abweichen)" : s.t === 80 ? " (laut ragnadex.com, im Spiel noch nicht geprüft)" : ""}</div><div class="chips">${chip(crystalOf(s.t), s.items.length * 50)}${Object.entries(sum).map(([k, n]) => chip(k, n)).join("")}</div>`;
+}
+// Set-Bonus steht im Spiel in der Beschreibung der Rüstung
+function setBonus(s, i) {
+  if (!s.bonus || i[2] !== "Rüstung") return "";
+  const [cond, fx] = s.sum.split(": ");
+  return `<div class="setfx"><b>Set-Bonus</b><div class="small">Mit ${s.items.filter(x => x !== i).map(x => x[1]).join(", ")}:</div><ul><li>${s.bonus}</li></ul><div class="small">${cond[0].toUpperCase() + cond.slice(1)}:</div><ul>${fx.split(", ").map(x => `<li>${x[0].toUpperCase() + x.slice(1)}</li>`).join("")}</ul></div>`;
 }
 $("#gear").innerHTML = SETS.map(s => `<section class="set" data-t="${s.t}">
-  <div class="title"><h3>${s.name}</h3><span class="lv">Lv. ${s.t}</span>${s.t === 80 ? '<span class="new">NEU</span>' : ""}</div>
+  <div class="title"><h3>${s.name}</h3><span class="lv">Lv. ${s.t}</span>${s.t === 90 ? '<span class="soon">🔒 Noch nicht im Spiel</span>' : s.t === 80 ? '<span class="new">NEU</span>' : ""}</div>
   ${s.bonus ? `<p class="bonus"><b>Set mit 4 Teilen:</b> ${s.bonus}; ${s.sum}</p>` : `<p class="small">${s.intro}</p>`}${total(s)}
   <div class="grid">${s.items.map(i => `<article class="card item">${pic(i[0])}<div><h3>${i[1]}</h3>
     <div class="small">${i[2]}${i[3] === null ? "" : ` · DEF ${i[3]}`}${i[4] === null ? "" : ` · Gewicht ${i[4]}`}</div>
-    <ul>${i[5].map(x => `<li>${x}</li>`).join("")}</ul><div class="recipe">${recipe(i[6], s.t)}</div></div></article>`).join("")}</div></section>`).join("");
+    <ul>${i[5].map(x => `<li>${x}</li>`).join("")}</ul>${setBonus(s, i)}<div class="recipe">${recipe(i[6], s.t)}</div></div></article>`).join("")}</div></section>`).join("");
 
 let tier = "all";
-$("#tiers").innerHTML = [["all", "Alle"], [80, "Lv. 80 (neu)"], [70, "Lv. 70"], [60, "Lv. 60"], [50, "Accessoires"], [30, "Kopf"]].map(([v, n]) => `<button data-t="${v}" aria-pressed="${v === "all"}" class="${v === "all" ? "active" : ""}">${n}</button>`).join("");
+$("#tiers").innerHTML = [["all", "Alle"], [90, "Lv. 90 (noch nicht im Spiel)"], [80, "Lv. 80 (neu)"], [70, "Lv. 70"], [60, "Lv. 60"], [50, "Accessoires"], [30, "Kopf"]].map(([v, n]) => `<button data-t="${v}" aria-pressed="${v === "all"}" class="${v === "all" ? "active" : ""}">${n}</button>`).join("");
 function filterGear() {
   const q = $("#q").value.trim().toLowerCase();
   let any = false;
@@ -255,7 +284,7 @@ $("#mat").innerHTML = `
     ${[["fPor", "C"], ["fPop", "W"], ["fDro", "D"], ["fDev", "X"], ["fAng", "H"]].map(([a, b]) => `<div class="chips">${chip(a, 5)}<span>→</span>${chip(b, 1)}</div>`).join("")}
     <p class="small">MidgardHub nennt sie Zelostones und den Memory Craftsman's Workshop in Prontera (50, 227).</p>
     <p>Farbe tauschen: 1 Jellostone + 1 Zelstar → 1 Jellostone deiner Wahl, ${navi("prt_in 118/28")}</p></article>
-  <article class="card"><h3>Ausrüstung aufwerten</h3><p>Equipment Enhancer ${navi("prt_in 118/34")}</p><p>Braucht das alte Teil, 50 Kristalle und Jellostones. Für Lv. 70 sind es Faintly Glowing Crystals, für Lv. 80 Crystals of Blue Light aus Ant Hell.</p></article>
+  <article class="card"><h3>Ausrüstung aufwerten</h3><p>Equipment Enhancer ${navi("prt_in 118/34")}</p><p>Braucht das alte Teil, 50 Kristalle und Jellostones. Für Lv. 70 sind es Faintly Glowing Crystals, für Lv. 80 Crystals of Blue Light aus Ant Hell, für Lv. 90 (noch nicht im Spiel) Crimson Crystals aus dem Undersea Dungeon 2F.</p></article>
   <article class="card"><h3>Accessoires herstellen</h3><p>Suspicious Processor ${navi("morocc_in 76/167")}</p><p>15 Edelsteine + 10 Mithril. Laut Taiwan-Quelle geht es auch ohne Mithril, dann mit einer Woche Wartezeit.</p><p>Mithril: 10 Mithril Ore → 1 Mithril bei „Thor's Flame“ in den Gasthäusern von Alberta, Prontera, Morocc, Payon, Geffen und Al De Baran.</p></article>
   <article class="card"><h3>Karotte und Lauch verzaubern</h3><p>Veggie Enchanter ${navi("prt_fild05 174/238")}</p><p>50 Jellopy + 20.000 Zeny, Erfolg 70 %. Bei einem Fehlschlag kann das Teil zerstört werden. Möglich: ein Statuswert +1, HP +100/+200 oder SP +10/+25/+50.</p></article>`;
 $("#enchNpc").innerHTML = navi("prt_fild05 251/193");
