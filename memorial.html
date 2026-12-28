@@ -88,7 +88,7 @@
   <div class="grid dungeons" id="dgList"></div>
 
   <h2 id="ausruestung">Ausrüstung</h2>
-  <p class="small">Jede Stufe wird aus der vorherigen hergestellt. Dabei entsteht ein neues Teil: Verfeinerung, Karte und Verzauberung des alten gehen verloren.</p>
+  <p class="small">Jede Stufe wird aus der vorherigen hergestellt. Dabei entsteht ein neues Teil: Verfeinerung, Karte und Verzauberung des alten gehen verloren. „ASPD −3 %“ heißt: 3 % weniger Wartezeit nach jedem Angriff, ihr schlagt also schneller zu.</p>
   <div class="tools"><input type="search" id="q" placeholder="Teil oder Wert suchen, z. B. MATK" aria-label="Ausrüstung suchen"><span id="tiers" class="chips"></span></div>
   <div id="gear"></div>
   <p id="none" hidden>Nichts gefunden. Anderen Suchbegriff oder „Alle“ wählen.</p>
@@ -103,7 +103,7 @@
   <div class="scroll"><table id="ench"></table></div>
 
   <h2 id="essenzen">Essenzen</h2>
-  <p class="small">Nur auf Rüstungen ab +9. Chance je Essenz: Basisklassen Lv. 1 2,03 %; zweite Klassen Lv. 1 0,050 %, Lv. 2 0,025 %. „Delay“ ist der After Attack Delay: weniger Delay heißt mehr ASPD.</p>
+  <p class="small">Nur auf Rüstungen ab +9. Chance je Essenz: Basisklassen Lv. 1 2,03 %; zweite Klassen Lv. 1 0,050 %, Lv. 2 0,025 %. „ASPD −1 %“ heißt: 1 % weniger Wartezeit nach jedem Angriff, ihr schlagt also schneller zu.</p>
   <div class="tools" id="essTabs"></div>
   <div class="grid" id="ess"></div>
 </main>
@@ -169,14 +169,14 @@ $("#dgList").innerHTML = DUNGEONS.map(d => `<article class="card">
 // Teil: [Bild, Name, Typ, DEF, Gewicht, Werte, Rezept [Ausgangsteil, {Steine}]]
 const rec = (from, stones) => ({ from, stones });
 const SETS = [
-  { t: 80, name: "Expeditionary Force: Nahkampf", bonus: "ATK +25", sum: "ab Gesamt-Verfeinerung 25: Delay −7 % (mehr ASPD), kritischer Schaden +2 %, feste Zauberzeit −10 %", items: [
+  { t: 80, name: "Expeditionary Force: Nahkampf", bonus: "ATK +25", sum: "ab Gesamt-Verfeinerung 25: ASPD −7 %, kritischer Schaden +2 %, feste Zauberzeit −10 %", items: [
     ["ef-chain-mail", "Expeditionary Force Chain Mail", "Rüstung", null, null, ["STR +1, AGI +1", "MHP +700, MSP +50", "MDEF +5, DEF +40", "Ab +5: DEF +15, MHP +100"], rec("Expedition's Armor", { C: 4 })],
-    ["ef-cloak", "Expeditionary Force Cloak", "Umhang", 16, 40, ["Delay −5 % (mehr ASPD)", "FLEE +15", "Ab +5: AGI +1"], rec("Expedition Manteau", { X: 4 })],
+    ["ef-cloak", "Expeditionary Force Cloak", "Umhang", 16, 40, ["ASPD −5 %", "FLEE +15", "Ab +5: AGI +1"], rec("Expedition Manteau", { X: 4 })],
     ["ef-greaves", "Expeditionary Force Greaves", "Schuhe", 20, 40, ["HP-Regeneration +18 %", "SP-Regeneration +5 %", "Ab +5: STR +2"], rec("Expedition Boots", { C: 4 })],
     ["ef-ring", "Expeditionary Force Ring", "Accessoire", 0, 10, ["STR +3, AGI +1"], rec("Expedition Ring", { H: 6 })]] },
-  { t: 80, name: "Expeditionary Force: Fernkampf", bonus: "ATK +25", sum: "ab Gesamt-Verfeinerung 25: Delay −7 % (mehr ASPD), physischer Fernkampf-Waffenschaden +2 %, feste Zauberzeit −10 %", items: [
+  { t: 80, name: "Expeditionary Force: Fernkampf", bonus: "ATK +25", sum: "ab Gesamt-Verfeinerung 25: ASPD −7 %, physischer Fernkampf-Waffenschaden +2 %, feste Zauberzeit −10 %", items: [
     ["ef-cloth-armor", "Expeditionary Force Cloth Armor", "Rüstung", null, null, ["DEX +1, AGI +1", "MHP +500, MSP +60", "MDEF +5, DEF +40", "Ab +5: DEF +15, MSP +20"], rec("Expedition's Armor", { C: 2, X: 2 })],
-    ["ef-scout-cloak", "Expeditionary Force Scout Cloak", "Umhang", 15, 40, ["Delay −3 % (mehr ASPD)", "FLEE +20", "Ab +5: Delay −2 % (mehr ASPD)"], rec("Expedition Manteau", { C: 2, X: 2 })],
+    ["ef-scout-cloak", "Expeditionary Force Scout Cloak", "Umhang", 15, 40, ["ASPD −3 %", "FLEE +20", "Ab +5: ASPD −2 %"], rec("Expedition Manteau", { C: 2, X: 2 })],
     ["ef-boots", "Expeditionary Force Boots", "Schuhe", 18, 40, ["HP-Regeneration +15 %", "SP-Regeneration +7 %", "Ab +5: DEX +2"], rec("Expedition Boots", { X: 4 })],
     ["ef-glove", "Expeditionary Force Glove", "Accessoire", 0, 10, ["DEX +3, AGI +1"], rec("Expedition Ring", { H: 6 })]] },
   { t: 80, name: "Expeditionary Force: Magie", bonus: "MATK +25", sum: "ab Gesamt-Verfeinerung 25: MATK +2 %, variable Zauberzeit −7 %, feste Zauberzeit −10 %", items: [
@@ -189,7 +189,7 @@ const SETS = [
     ["ef-cape", "Expeditionary Force Cape", "Umhang", 13, 30, ["Variable Zauberzeit −5 %", "FLEE +12", "Ab +5: Resistenz gegen Neutral +3 %"], rec("Expedition Muffler", { H: 4 })],
     ["ef-magic-shoes", "Expeditionary Force Magic Shoes", "Schuhe", 15, 30, ["HP-Regeneration +15 %", "SP-Regeneration +7 %", "Ab +5: Heilmenge +2 %"], rec("Expedition Shoes", { H: 4 })],
     ["ef-necklace", "Expeditionary Force Necklace", "Accessoire", 0, 10, ["INT +3, VIT +1"], rec("Expedition Magic Ring", { H: 6 })]] },
-  { t: 70, name: "Expedition: Physisch", bonus: "ATK +20", sum: "ab Gesamt-Verfeinerung 21: Delay −5 % (mehr ASPD), feste Zauberzeit −5 %", items: [
+  { t: 70, name: "Expedition: Physisch", bonus: "ATK +20", sum: "ab Gesamt-Verfeinerung 21: ASPD −5 %, feste Zauberzeit −5 %", items: [
     [15221, "Expedition's Armor", "Rüstung", 56, 50, ["MHP +500, MSP +30", "MDEF +5, DEF +30", "Ab +3: DEF +10, MHP +50"], rec("Subjugation Team's Armor", { C: 2 })],
     [20868, "Expedition Manteau", "Umhang", 14, 30, ["Resistenz gegen Neutral +8 %", "FLEE +15", "Ab +3: FLEE +3"], rec("Subjugation Team's Shoulder Belt", { X: 1 })],
     [22151, "Expedition Boots", "Schuhe", 16, 30, ["HP-Regeneration +15 %", "SP-Regeneration +5 %", "Ab +3: AGI +1"], rec("Subjugation Team Boots", { C: 1, X: 1 })],
@@ -199,13 +199,13 @@ const SETS = [
     [20869, "Expedition Muffler", "Umhang", 13, 25, ["Resistenz gegen Neutral +9 %", "FLEE +12", "Ab +3: Resistenz gegen Neutral +1 %"], rec("Subjugation Team's Shoulder Belt", { H: 1 })],
     [22152, "Expedition Shoes", "Schuhe", 14, 25, ["HP-Regeneration +10 %", "SP-Regeneration +7 %", "Ab +3: VIT +1"], rec("Subjugation Team Boots", { W: 1, H: 1 })],
     [28541, "Expedition Magic Ring", "Accessoire", 0, 10, ["INT +3"], rec("Subjugation Team's Ring", { H: 3 })]] },
-  { t: 60, name: "Subjugation Team", bonus: "ATK +15, MATK +15", sum: "ab Gesamt-Verfeinerung 17: Delay −3 % (mehr ASPD), variable Zauberzeit −5 %", items: [
+  { t: 60, name: "Subjugation Team", bonus: "ATK +15, MATK +15", sum: "ab Gesamt-Verfeinerung 17: ASPD −3 %, variable Zauberzeit −5 %", items: [
     [15220, "Subjugation Team's Armor", "Rüstung", 46, 30, ["MHP +300, MSP +20", "MDEF +5, DEF +20"], "Truhe in Orc's Memory"],
     [20867, "Subjugation Team's Shoulder Belt", "Umhang", 12, 20, ["Resistenz gegen Neutral +7 %", "FLEE +10"], "Truhe in Orc's Memory"],
     [22150, "Subjugation Team Boots", "Schuhe", 12, 25, ["HP-Regeneration +5 %", "SP-Regeneration +3 %"], "Truhe im Prontera Underground Sewer"],
     [28539, "Subjugation Team's Ring", "Accessoire", 0, 10, ["STR +2, INT +2"], "Truhe im Prontera Underground Sewer"]] },
   { t: 50, name: "Accessoires aus Edelsteinen", intro: "Verfeinerbar. Je 15 Edelsteine und 10 Mithril beim Suspicious Processor.", items: [
-    [28568, "Cursed Emerald Earring", "Accessoire rechts", 3, 50, ["DEX +2, AGI +2", "Ab +7: DEX +2, AGI +2", "Ab +9: Delay −2 % je 25 Base-Level"], { gem: "emerald", src: "Orc's Memory (Schwer)" }],
+    [28568, "Cursed Emerald Earring", "Accessoire rechts", 3, 50, ["DEX +2, AGI +2", "Ab +7: DEX +2, AGI +2", "Ab +9: ASPD −2 % je 25 Base-Level"], { gem: "emerald", src: "Orc's Memory (Schwer)" }],
     [28569, "Shimmering Opal Earrings", "Accessoire rechts", 3, 50, ["INT +2, VIT +2", "Ab +7: INT +2, VIT +2", "Ab +9: variable Zauberzeit −2 % je 25 Base-Level"], { gem: "opal", src: "Prontera Underground Sewer (Schwer)" }],
     [28570, "Ring of Blue Oath", "Accessoire links", 3, 50, ["INT +2, DEX +2", "Ab +7: INT +2, DEX +2", "Ab +9: Feuer- und Wasser-Magieschaden +1 % je 20 Base-Level"], { gem: "saph", src: "Undersea Dungeon 2F (Schwer)" }],
     [28571, "Red Oath Ring", "Accessoire links", 3, 50, ["LUK +2, AGI +2", "Ab +7: LUK +2, AGI +2", "Ab +9: kritischer Schaden +1 % je 20 Base-Level"], { gem: "ruby", src: "Ant Hell (Schwer)" }]] },
@@ -270,33 +270,33 @@ $("#ench").innerHTML = `<tr><th>Verzauberung</th><th class="num">Alle Teile<br>+
 // Essenzen: [Gruppe, Klasse, Essenz, Lv. 1, Lv. 2]
 const B3 = "Schaden von Cold Bolt, Fire Bolt und Lightning Bolt";
 const ESS = [
-  ["Swordsman", "Swordsman", "", ["Magnum Break: SP-Kosten −10", "Delay −1 % je 2 Level Bash"], ["Magnum Break: SP-Kosten −10", "Delay −1 % je Level Bash", "Magnum-Break-Schaden +15 % je 2 Verfeinerungen"]],
-  ["Merchant", "Merchant", "", ["ATK +2 je Level Discount", "Delay −1 % je 2 Level Overcharge"], ["ATK +2 je Level Discount", "Delay −1 % je Level Overcharge", "MHP +100 je 2 Verfeinerungen"]],
-  ["Thief", "Thief", "", ["Thief-Klassen: ATK +30", "Delay −1 % je 2 Level Steal"], ["Thief-Klassen: ATK +30", "Delay −1 % je Level Steal", "FLEE +10 je 2 Verfeinerungen"]],
+  ["Swordsman", "Swordsman", "", ["Magnum Break: SP-Kosten −10", "ASPD −1 % je 2 Level Bash"], ["Magnum Break: SP-Kosten −10", "ASPD −1 % je Level Bash", "Magnum-Break-Schaden +15 % je 2 Verfeinerungen"]],
+  ["Merchant", "Merchant", "", ["ATK +2 je Level Discount", "ASPD −1 % je 2 Level Overcharge"], ["ATK +2 je Level Discount", "ASPD −1 % je Level Overcharge", "MHP +100 je 2 Verfeinerungen"]],
+  ["Thief", "Thief", "", ["Thief-Klassen: ATK +30", "ASPD −1 % je 2 Level Steal"], ["Thief-Klassen: ATK +30", "ASPD −1 % je Level Steal", "FLEE +10 je 2 Verfeinerungen"]],
   ["Mage", "Mage", "", [B3 + " +20 %", "Variable Zauberzeit −1 % je 2 Level Fire Wall"], [B3 + " +20 %", "Variable Zauberzeit −1 % je Level Fire Wall", "MSP +50 je 2 Verfeinerungen"]],
   ["Acolyte", "Acolyte", "", ["Heal, Increase Agility, Blessing: SP-Kosten −15 %", "Heilmenge +1 % je 2 Level Heal"], ["Heal, Increase Agility, Blessing: SP-Kosten −15 %", "Heilmenge +1 % je Level Heal", "MHP +70 und MSP +30 je 2 Verfeinerungen"]],
   ["Archer", "Archer", "", ["Double Strafe: SP-Kosten −5", "Bogenschaden +1 % je Level Vulture's Eye"], ["Double Strafe: SP-Kosten −5", "Bogenschaden +2 % je Level Vulture's Eye", "Arrow-Shower-Schaden +5 % je 2 Verfeinerungen"]],
-  ["Swordsman", "Knight", "I", ["CRIT +3 je Level Cavalier Mastery", "Bowling-Bash-Schaden +20 %", "Delay −1 % je Verfeinerung"], ["CRIT +5 je Level Cavalier Mastery", "Bowling-Bash-Schaden +20 %", "Swordsman-Klassen: kritischer Schaden +7 %", "Delay −1 % je Verfeinerung"]],
+  ["Swordsman", "Knight", "I", ["CRIT +3 je Level Cavalier Mastery", "Bowling-Bash-Schaden +20 %", "ASPD −1 % je Verfeinerung"], ["CRIT +5 je Level Cavalier Mastery", "Bowling-Bash-Schaden +20 %", "Swordsman-Klassen: kritischer Schaden +7 %", "ASPD −1 % je Verfeinerung"]],
   ["Swordsman", "Knight", "II", ["HIT +1 je Level Spear Mastery", "Pierce-Schaden +20 %", "ATK +2 je Verfeinerung"], ["HIT +2 je Level Spear Mastery", "Pierce-Schaden +20 %", "Brandish-Spear-Schaden +40 %", "ATK +2 je Verfeinerung"]],
   ["Swordsman", "Crusader", "I", ["ATK +3 je Level Faith", "Holy-Cross-Schaden +15 %", "MHP +100 je 2 Verfeinerungen"], ["ATK +5 je Level Faith", "Holy-Cross-Schaden +15 %", "Swordsman-Klassen: DEF +80", "MHP +100 je 2 Verfeinerungen"]],
   ["Swordsman", "Crusader", "II", ["MATK +3 je Level Faith", "Grand-Cross-Schaden +20 %", "MATK +2 je Verfeinerung"], ["MATK +5 je Level Faith", "Grand-Cross-Schaden +20 %", "Swordsman-Klassen: erhaltene Heilung +15 %", "MATK +2 je Verfeinerung"]],
-  ["Merchant", "Blacksmith", "I", ["Merchant-Klassen: CRIT +10", "Mehr CRIT je 3 Level Maximize Power (Wert nicht angegeben)", "Delay −1 % je Verfeinerung"], ["Merchant-Klassen: CRIT +10", "CRIT +5 je Level Maximize Power", "Kritischer Schaden +1 % je Level Weaponry Research", "Delay −1 % je Verfeinerung"]],
+  ["Merchant", "Blacksmith", "I", ["Merchant-Klassen: CRIT +10", "Mehr CRIT je 3 Level Maximize Power (Wert nicht angegeben)", "ASPD −1 % je Verfeinerung"], ["Merchant-Klassen: CRIT +10", "CRIT +5 je Level Maximize Power", "Kritischer Schaden +1 % je Level Weaponry Research", "ASPD −1 % je Verfeinerung"]],
   ["Merchant", "Blacksmith", "II", ["LUK +1 je Level Skin Tempering", "DEX +10", "LUK +1 je 2 Verfeinerungen"], ["LUK +2 je Level Skin Tempering", "DEX +10", "Merchant-Klassen: DEX +10, LUK +10", "LUK +1 je 2 Verfeinerungen"]],
-  ["Merchant", "Alchemist", "I", ["ATK +3 je Level Potion Research", "Delay −10 %", "CRIT +5 je 2 Verfeinerungen"], ["ATK +5 je Level Potion Research", "Delay −10 %", "Merchant-Klassen: alle Statuswerte +7", "CRIT +5 je 2 Verfeinerungen"]],
+  ["Merchant", "Alchemist", "I", ["ATK +3 je Level Potion Research", "ASPD −10 %", "CRIT +5 je 2 Verfeinerungen"], ["ATK +5 je Level Potion Research", "ASPD −10 %", "Merchant-Klassen: alle Statuswerte +7", "CRIT +5 je 2 Verfeinerungen"]],
   ["Merchant", "Alchemist", "II", ["ATK +3 je Level Prepare Potion", "Mammonite-Schaden +100 %", "ATK +2 je Verfeinerung"], ["ATK +5 je Level Prepare Potion", "Mammonite-Schaden +100 %", "Merchant-Klassen: Nahkampfangriffe lösen oft Bash Lv. 10 aus", "ATK +2 je Verfeinerung"]],
-  ["Thief", "Assassin", "I", ["CRIT +3 je Level Grimtooth", "Sonic-Blow-Schaden +20 %", "Kritischer Schaden +1 % je Verfeinerung"], ["CRIT +5 je Level Grimtooth", "Sonic-Blow-Schaden +20 %", "Thief-Klassen: Delay −7 %", "Kritischer Schaden +1 % je Verfeinerung"]],
+  ["Thief", "Assassin", "I", ["CRIT +3 je Level Grimtooth", "Sonic-Blow-Schaden +20 %", "Kritischer Schaden +1 % je Verfeinerung"], ["CRIT +5 je Level Grimtooth", "Sonic-Blow-Schaden +20 %", "Thief-Klassen: ASPD −7 %", "Kritischer Schaden +1 % je Verfeinerung"]],
   ["Thief", "Assassin", "II", ["FLEE +3 je Level Lefthand Mastery", "Venom-Splasher-Schaden +20 %", "Variable Zauberzeit −3 % je 2 Verfeinerungen"], ["FLEE +5 je Level Lefthand Mastery", "Venom-Splasher-Schaden +40 %", "Variable Zauberzeit −3 % je 2 Verfeinerungen"]],
-  ["Thief", "Rogue", "I", ["ATK +3 je Level Intimidate", "Sightless-Mind-Schaden +20 %", "Delay −1 % je Verfeinerung"], ["ATK +5 je Level Intimidate", "Sightless Mind: Schaden +20 %, SP-Kosten −15 %", "Delay −1 % je Verfeinerung"]],
+  ["Thief", "Rogue", "I", ["ATK +3 je Level Intimidate", "Sightless-Mind-Schaden +20 %", "ASPD −1 % je Verfeinerung"], ["ATK +5 je Level Intimidate", "Sightless Mind: Schaden +20 %, SP-Kosten −15 %", "ASPD −1 % je Verfeinerung"]],
   ["Thief", "Rogue", "II", ["HIT +1 je Level Gank", "Back-Stab-Schaden +20 %", "ATK +2 je Verfeinerung"], ["HIT +2 je Level Gank", "Back-Stab-Schaden +40 %", "ATK +2 je Verfeinerung"]],
   ["Mage", "Wizard", "I", ["Variable Zauberzeit −3 (%) je Level Heaven's Drive", "Schaden von Meteor Storm, Lord of Vermilion und Storm Gust +20 %", "MATK +1 % je 2 Verfeinerungen"], ["Variable Zauberzeit −5 (%) je Level Heaven's Drive", "Schaden von Meteor Storm, Lord of Vermilion und Storm Gust +20 %", "Mage-Klassen: FLEE +30", "MATK +1 % je 2 Verfeinerungen"]],
   ["Mage", "Wizard", "II", ["Variable Zauberzeit −2 (%) je Level Lord of Vermilion", "Jupitel-Thunder-Schaden +20 %", "MATK +2 je Verfeinerung"], ["Variable Zauberzeit −3 (%) je Level Lord of Vermilion", "Jupitel-Thunder-Schaden +40 %", "MATK +2 je Verfeinerung"]],
-  ["Mage", "Sage", "I", ["MATK +3 je Level Hindsight", "Schaden von Heaven's Drive und Earth Spike +20 %", "Delay −1 % je Verfeinerung"], ["MATK +5 je Level Hindsight", "Schaden von Heaven's Drive und Earth Spike +20 %", "ASPD +1", "Erd-Magieschaden +15 %", "Delay −1 % je Verfeinerung"]],
+  ["Mage", "Sage", "I", ["MATK +3 je Level Hindsight", "Schaden von Heaven's Drive und Earth Spike +20 %", "ASPD −1 % je Verfeinerung"], ["MATK +5 je Level Hindsight", "Schaden von Heaven's Drive und Earth Spike +20 %", "ASPD +1", "Erd-Magieschaden +15 %", "ASPD −1 % je Verfeinerung"]],
   ["Mage", "Sage", "II", ["MATK +3 je Level Study", B3 + " +20 %", "MATK +2 je Verfeinerung"], ["MATK +5 je Level Study", B3 + " +40 %", "MATK +2 je Verfeinerung"]],
   ["Acolyte", "Priest", "I", ["Variable Zauberzeit −3 (%) je Level Magnificat", "Magnus-Exorcismus-Schaden +20 %", "Magnus-Exorcismus-Schaden +5 % je 2 Verfeinerungen"], ["Variable Zauberzeit −5 (%) je Level Magnificat", "Magnus-Exorcismus-Schaden +20 %", "Acolyte-Klassen: MATK +7 %, Heilmenge +15 %", "Magnus-Exorcismus-Schaden +5 % je 2 Verfeinerungen"]],
   ["Acolyte", "Priest", "II", ["ATK +3 je Level Mace Mastery", "Kritischer Schaden +15 %", "ATK +2 je Verfeinerung"], ["ATK +5 je Level Mace Mastery", "Kritischer Schaden +15 %", "Acolyte-Klassen: Nahkampfangriffe lösen oft Bash Lv. 10 aus", "ATK +2 je Verfeinerung"]],
   ["Acolyte", "Monk", "I", ["ATK +3 je Level Demon Bane", "Raging-Quadruple-Blow-Schaden +20 %", "Raging-Thrust-Schaden +5 % je 2 Verfeinerungen"], ["ATK +5 je Level Demon Bane", "Raging-Quadruple-Blow-Schaden +20 %", "Acolyte-Klassen: Nahkampfangriffe lösen oft Hindsight und Summon Spirit Sphere aus", "Raging-Thrust-Schaden +5 % je 2 Verfeinerungen"]],
   ["Acolyte", "Monk", "II", ["Occult Impaction: variable Zauberzeit −3 (%) je Level Demon Bane", "Occult-Impaction-Schaden +20 %", "Occult-Impaction-Schaden +5 % je 2 Verfeinerungen"], ["Occult Impaction: variable Zauberzeit −5 (%) je Level Demon Bane", "Occult-Impaction-Schaden +20 %", "Occult Impaction löst oft Summon Spirit Sphere aus", "Occult-Impaction-Schaden +5 % je 2 Verfeinerungen"]],
-  ["Archer", "Hunter", "I", ["Delay −2 % je Level Blitz Beat", "Blitz-Beat-Schaden +40 %", "LUK +1 je Verfeinerung"], ["Delay −3 % je Level Blitz Beat", "Blitz-Beat-Schaden +80 %", "LUK +1 je Verfeinerung"]],
+  ["Archer", "Hunter", "I", ["ASPD −2 % je Level Blitz Beat", "Blitz-Beat-Schaden +40 %", "LUK +1 je Verfeinerung"], ["ASPD −3 % je Level Blitz Beat", "Blitz-Beat-Schaden +80 %", "LUK +1 je Verfeinerung"]],
   ["Archer", "Hunter", "II", ["ATK +3 je Level Beastbane", "Double-Strafe-Schaden +20 %", "Physischer Fernkampfschaden +3 % je 2 Verfeinerungen"], ["ATK +5 je Level Beastbane", "Double-Strafe-Schaden +40 %", "Physischer Fernkampfschaden +3 % je 2 Verfeinerungen"]],
   ["Archer", "Bard & Dancer", "I", ["Amp-Abklingzeit sinkt um die Summe der Level von Music Lessons und Dance Lessons", "Amp-Abklingzeit −60 Sek.", "MSP +30 je 2 Verfeinerungen"], ["Amp-Abklingzeit sinkt um das 3-Fache der Summe von Music Lessons und Dance Lessons", "Amp-Abklingzeit −60 Sek.", "Archer-Klassen: natürliche SP-Regeneration +50 %", "MSP +30 je 2 Verfeinerungen"]],
   ["Archer", "Bard & Dancer", "II", ["ATK +3 je Level Music Lessons oder Dance Lessons", "Schaden von Melody Strike oder Slinging Arrow +20 %", "Physischer Fernkampfschaden +1 % je 2 Verfeinerungen"], ["ATK +5 je Level Music Lessons oder Dance Lessons", "Schaden von Melody Strike oder Slinging Arrow +40 %", "Physischer Fernkampfschaden +1 % je 2 Verfeinerungen"]],
