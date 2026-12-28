@@ -45,6 +45,7 @@
   .num { text-align: right; font-variant-numeric: tabular-nums; }
   td img.mob { width: 36px; height: 36px; object-fit: contain; vertical-align: middle; margin-right: 6px; }
   .tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  select { font: inherit; background: #2f3546; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; cursor: pointer; }
   input[type=search] { font: inherit; flex: 1 1 240px; background: #151821; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
   .set { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border); }
   .set .title { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -73,12 +74,28 @@
   :focus-visible { outline: 2px solid var(--ready); outline-offset: 2px; }
   @media (max-width: 800px) { .pages { padding: 0 6px; gap: 0; overflow-x: auto; scrollbar-width: none; } .pages a { padding: 8px 7px; font-size: 14px; } header, nav { padding: 12px; } main { padding: 0 12px 30px; } h1 { font-size: 18px; } }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  .donate { background: #ffc439; border-color: #ffc439; color: #111; font-weight: 600; }
+  .donate:hover { background: #ffd366; }
+  #donateDlg { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 20px; width: min(340px, calc(100vw - 32px)); text-align: center; }
+  #donateDlg::backdrop { background: #000a; }
+  #donateDlg h2 { margin: 0 0 8px; font-size: 18px; }
+  #donateDlg p { margin: 8px 0; font-size: 14px; }
+  #donateDlg img { display: block; width: 200px; height: 200px; margin: 12px auto; background: #fff; border-radius: 8px; }
+  #donateDlg button { margin-top: 10px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; }
 </style>
 </head>
 <body>
 <div class="pages"><a href="index.html">⚔️ MVP Timer</a><a href="memorial.html" aria-current="page">🏰 Memorial Dungeons</a></div>
 <header>
   <h1>🏰 RO Zero – Memorial Dungeons</h1>
+  <div class="controls">
+  <select id="lang" title="Language" aria-label="Language">
+    <option value="de">🇩🇪 Deutsch</option>
+    <option value="en">🇬🇧 English</option>
+  </select>
+  <button id="donateBtn" class="donate">💛 Spenden</button>
+  </div>
 </header>
 <nav aria-label="Bereiche">
   <a href="#dungeons">Dungeons</a><a href="#ausruestung">Ausrüstung</a><a href="#material">Material &amp; NPCs</a><a href="#verzauberung">Verzauberung</a><a href="#essenzen">Essenzen</a>
@@ -110,8 +127,16 @@
   <div class="tools" id="essTabs"></div>
   <div class="grid" id="ess"></div>
 </main>
+<dialog id="donateDlg" aria-labelledby="donateTitle">
+  <h2 id="donateTitle">Seite unterstützen</h2>
+  <p>Dir gefällt die Seite? Eine Spende ist freiwillig und ohne Gegenleistung. Danke!</p>
+  <p>QR-Code mit der PayPal-App scannen:</p>
+  <img src="paypal-qr.png" alt="PayPal QR-Code" loading="lazy">
+  <button id="donateClose">Schließen</button>
+</dialog>
 <footer>Quellen: <a href="https://midgardhub.com/guides/memorial-dungeons">midgardhub.com</a>, <a href="https://ragnadex.com/de/memorial/gear/">ragnadex.com</a>, <a href="https://zerocompass.net/en/memorial-dungeons/">zerocompass.net</a>, <a href="https://criatura-academy.com/news/update/13/">criatura-academy.com</a>, eigene Screenshots · Bilder: divine-pride.net, © Gravity<br>Stand: 29.12.2026 · Fan-Seite, nicht mit Gravity verbunden</footer>
 
+<script src="memorial-en.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 // Materialien: Kürzel -> [Bild-ID, Name]
@@ -172,25 +197,25 @@ $("#dgList").innerHTML = DUNGEONS.map(d => `<article class="card">
 // Teil: [Bild, Name, Typ, DEF, Gewicht, Werte, Rezept [Ausgangsteil, {Steine}]]
 const rec = (from, stones) => ({ from, stones });
 const SETS = [
-  { t: 90, name: "Conqueror: Nahkampf", bonus: "ATK +30", sum: "ab Gesamt-Verfeinerung 27 (Rüstung, Umhang, Schuhe): ASPD −10 %, kritischer Schaden +4 %, feste Zauberzeit −15 %", items: [
+  { t: 90, name: "Conqueror: Nahkampf", bonus: "ATK +30", sum: "ab Gesamt-Verfeinerung 27 (Rüstung, Umhang, Schuhe): ASPD −10 %, kritischer Schaden +4 %, feste Zauberzeit −15 %", items: [
     [15227, "Conqueror's Mail", "Rüstung", 76, 70, ["STR +2, AGI +2", "MHP +900, MSP +60", "MDEF +5, DEF +50", "Ab +5: DEF +20, MHP +100", "Ab +7: AGI +2"], rec("Expeditionary Force Chain Mail", { C: 6 })],
-    [20874, "Conqueror's Manteau", "Umhang", 20, 50, ["ASPD −7 %", "FLEE +18", "Ab +5: AGI +1", "Ab +7: kritischer Schaden +4 %"], rec("Expeditionary Force Cloak", { X: 6 })],
-    [22157, "Conqueror's Greaves", "Schuhe", 24, 50, ["HP-Regeneration +20 %", "SP-Regeneration +7 %", "Ab +5: STR +2", "Ab +7: ATK +20"], rec("Expeditionary Force Greaves", { C: 6 })],
+    [20874, "Conqueror's Manteau", "Umhang", 20, 50, ["ASPD −7 %", "FLEE +18", "Ab +5: AGI +1", "Ab +7: kritischer Schaden +4 %"], rec("Expeditionary Force Cloak", { X: 6 })],
+    [22157, "Conqueror's Greaves", "Schuhe", 24, 50, ["HP-Regeneration +20 %", "SP-Regeneration +7 %", "Ab +5: STR +2", "Ab +7: ATK +20"], rec("Expeditionary Force Greaves", { C: 6 })],
     [28546, "Conqueror's Ring", "Accessoire", 0, 10, ["STR +3, AGI +2"], rec("Expeditionary Force Ring", { H: 10 })]] },
-  { t: 90, name: "Conqueror: Fernkampf", bonus: "ATK +30", sum: "ab Gesamt-Verfeinerung 27 (Rüstung, Umhang, Schuhe): ASPD −10 %, physischer Fernkampf-Waffenschaden +4 %, feste Zauberzeit −15 %", items: [
+  { t: 90, name: "Conqueror: Fernkampf", bonus: "ATK +30", sum: "ab Gesamt-Verfeinerung 27 (Rüstung, Umhang, Schuhe): ASPD −10 %, physischer Fernkampf-Waffenschaden +4 %, feste Zauberzeit −15 %", items: [
     [15228, "Conqueror's Cloth", "Rüstung", 71, 65, ["DEX +2, AGI +2", "MHP +700, MSP +80", "MDEF +5, DEF +50", "Ab +5: DEF +20, MSP +20", "Ab +7: DEX +2"], rec("Expeditionary Force Cloth Armor", { C: 3, X: 3 })],
-    [20875, "Conqueror's Cloak", "Umhang", 18, 45, ["ASPD −5 %", "FLEE +25", "Ab +5: ASPD −2 %", "Ab +7: physischer Fernkampfschaden +3 %"], rec("Expeditionary Force Scout Cloak", { C: 3, X: 3 })],
-    [22158, "Conqueror's Boots", "Schuhe", 22, 45, ["HP-Regeneration +18 %", "SP-Regeneration +9 %", "Ab +5: DEX +2", "Ab +7: FLEE +20"], rec("Expeditionary Force Boots", { X: 6 })],
+    [20875, "Conqueror's Cloak", "Umhang", 18, 45, ["ASPD −5 %", "FLEE +25", "Ab +5: ASPD −2 %", "Ab +7: physischer Fernkampfschaden +3 %"], rec("Expeditionary Force Scout Cloak", { C: 3, X: 3 })],
+    [22158, "Conqueror's Boots", "Schuhe", 22, 45, ["HP-Regeneration +18 %", "SP-Regeneration +9 %", "Ab +5: DEX +2", "Ab +7: FLEE +20"], rec("Expeditionary Force Boots", { X: 6 })],
     [28547, "Conqueror's Glove", "Accessoire", 0, 10, ["DEX +3, AGI +2"], rec("Expeditionary Force Glove", { H: 10 })]] },
-  { t: 90, name: "Conqueror: Magie", bonus: "MATK +30", sum: "ab Gesamt-Verfeinerung 27 (Rüstung, Umhang, Schuhe): MATK +4 %, variable Zauberzeit −10 %, feste Zauberzeit −15 %", items: [
+  { t: 90, name: "Conqueror: Magie", bonus: "MATK +30", sum: "ab Gesamt-Verfeinerung 27 (Rüstung, Umhang, Schuhe): MATK +4 %, variable Zauberzeit −10 %, feste Zauberzeit −15 %", items: [
     [15229, "Conqueror's Robe", "Rüstung", 66, 65, ["INT +2, DEX +2", "MHP +600, MSP +90", "MDEF +5, DEF +50", "Ab +5: DEF +15, MSP +20", "Ab +7: DEX +2"], rec("Expeditionary Force Robe", { W: 6 })],
-    [20876, "Conqueror's Muffler", "Umhang", 16, 45, ["Variable Zauberzeit −5 %", "FLEE +16", "Ab +5: variable Zauberzeit −4 %", "Ab +7: variable Zauberzeit −3 %"], rec("Expeditionary Force Muffler", { W: 3, H: 3 })],
-    [22159, "Conqueror's Shoes", "Schuhe", 18, 45, ["HP-Regeneration +15 %", "SP-Regeneration +12 %", "Ab +5: INT +2", "Ab +7: MATK +20"], rec("Expeditionary Force Shoes", { W: 6 })],
+    [20876, "Conqueror's Muffler", "Umhang", 16, 45, ["Variable Zauberzeit −5 %", "FLEE +16", "Ab +5: variable Zauberzeit −4 %", "Ab +7: variable Zauberzeit −3 %"], rec("Expeditionary Force Muffler", { W: 3, H: 3 })],
+    [22159, "Conqueror's Shoes", "Schuhe", 18, 45, ["HP-Regeneration +15 %", "SP-Regeneration +12 %", "Ab +5: INT +2", "Ab +7: MATK +20"], rec("Expeditionary Force Shoes", { W: 6 })],
     [28548, "Conqueror's Magic Ring", "Accessoire", 0, 10, ["INT +3, DEX +2"], rec("Expeditionary Force Magic Ring", { H: 10 })]] },
-  { t: 90, name: "Conqueror: Heilung", bonus: "MATK +30", sum: "ab Gesamt-Verfeinerung 27 (Rüstung, Umhang, Schuhe): Heilmenge +4 %, variable Zauberzeit −10 %, feste Zauberzeit −15 %", items: [
+  { t: 90, name: "Conqueror: Heilung", bonus: "MATK +30", sum: "ab Gesamt-Verfeinerung 27 (Rüstung, Umhang, Schuhe): Heilmenge +4 %, variable Zauberzeit −10 %, feste Zauberzeit −15 %", items: [
     [15230, "Conqueror's Dress", "Rüstung", 65, 60, ["INT +2, VIT +2", "MHP +800, MSP +70", "MDEF +5, DEF +50", "Ab +5: DEF +15, MHP +100", "Ab +7: VIT +2"], rec("Expeditionary Force Garb", { W: 3, H: 3 })],
-    [20877, "Conqueror's Cape", "Umhang", 15, 40, ["Variable Zauberzeit −7 %", "FLEE +12", "Ab +5: Resistenz gegen Neutral +3 %", "Ab +7: Resistenz gegen Neutral +4 %"], rec("Expeditionary Force Cape", { H: 6 })],
-    [22160, "Conqueror's Magic Shoes", "Schuhe", 17, 40, ["HP-Regeneration +17 %", "SP-Regeneration +10 %", "Ab +5: Heilmenge +2 %", "Ab +7: Heilmenge +4 %"], rec("Expeditionary Force Magic Shoes", { H: 6 })],
+    [20877, "Conqueror's Cape", "Umhang", 15, 40, ["Variable Zauberzeit −7 %", "FLEE +12", "Ab +5: Resistenz gegen Neutral +3 %", "Ab +7: Resistenz gegen Neutral +4 %"], rec("Expeditionary Force Cape", { H: 6 })],
+    [22160, "Conqueror's Magic Shoes", "Schuhe", 17, 40, ["HP-Regeneration +17 %", "SP-Regeneration +10 %", "Ab +5: Heilmenge +2 %", "Ab +7: Heilmenge +4 %"], rec("Expeditionary Force Magic Shoes", { H: 6 })],
     [28549, "Conqueror's Necklace", "Accessoire", 0, 10, ["INT +3, VIT +2"], rec("Expeditionary Force Necklace", { H: 10 })]] },
   { t: 80, name: "Expeditionary Force: Nahkampf", bonus: "ATK +25", sum: "ab Gesamt-Verfeinerung 25: ASPD −7 %, kritischer Schaden +2 %, feste Zauberzeit −10 %", items: [
     ["ef-chain-mail", "Expeditionary Force Chain Mail", "Rüstung", null, null, ["STR +1, AGI +1", "MHP +700, MSP +50", "MDEF +5, DEF +40", "Ab +5: DEF +15, MHP +100"], rec("Expedition's Armor", { C: 4 })],
@@ -341,9 +366,48 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-navi]"); if (!b || b.dataset.busy) return;
   const done = t => { b.dataset.busy = 1; b.textContent = t; setTimeout(() => { b.textContent = b.dataset.navi; delete b.dataset.busy; }, 1200); };
   const cmd = "/navi " + b.dataset.navi;
-  if (!navigator.clipboard) return prompt("Navi-Befehl:", cmd);
-  navigator.clipboard.writeText(cmd).then(() => done("Kopiert ✓"), () => prompt("Navi-Befehl:", cmd));
+  if (!navigator.clipboard) return prompt(tr("Navi-Befehl:"), cmd);
+  navigator.clipboard.writeText(cmd).then(() => done(tr("Kopiert ✓")), () => prompt(tr("Navi-Befehl:"), cmd));
 });
+
+$("#donateBtn").onclick = () => $("#donateDlg").showModal();
+$("#donateClose").onclick = () => $("#donateDlg").close();
+$("#donateDlg").onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+
+// Sprache: gemeinsam mit dem MVP Timer gespeichert. Steht der auf Türkisch, Französisch oder Italienisch,
+// merkt sich diese Seite ihre Wahl getrennt (Standard: Englisch).
+const LANG_STORE = "roZeroMvpTimer_v1_settings", LANG_OWN = "roZeroMemorial_lang";
+const readSettings = () => { try { return JSON.parse(localStorage.getItem(LANG_STORE)) || {}; } catch { return {}; } };
+const isOwn = l => l === "de" || l === "en";
+function loadLang() {
+  const l = readSettings().lang || ((navigator.language || "").toLowerCase().startsWith("de") ? "de" : "en");
+  if (isOwn(l)) return l;
+  const own = localStorage.getItem(LANG_OWN);
+  return isOwn(own) ? own : "en";
+}
+function saveLang(l) {
+  const s = readSettings();
+  if (s.lang && !isOwn(s.lang)) return localStorage.setItem(LANG_OWN, l);
+  localStorage.setItem(LANG_STORE, JSON.stringify({ warnMin: 5, sound: true, sort: true, filter: "all", ...s, lang: l }));
+}
+let lang = loadLang();
+const tr = s => lang === "en" ? toEn(s) : s;
+
+// Deutsche Originaltexte merken, damit das Umschalten ohne Neuladen geht
+const TEXTS = [], ATTRS = [];
+const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, n => n.parentElement.closest("script, .navi, #lang") || !n.data.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+while (walker.nextNode()) TEXTS.push([walker.currentNode, walker.currentNode.data]);
+document.querySelectorAll("[title], [placeholder], [aria-label]").forEach(el => ["title", "placeholder", "aria-label"].forEach(a => { if (el.id !== "lang" && el.hasAttribute(a)) ATTRS.push([el, a, el.getAttribute(a)]); }));
+function applyLang() {
+  document.documentElement.lang = lang;
+  TEXTS.forEach(([n, de]) => { n.data = tr(de); });
+  ATTRS.forEach(([el, a, de]) => el.setAttribute(a, tr(de)));
+  $('footer a[href*="ragnadex"]').href = `https://ragnadex.com/${lang}/memorial/gear/`;
+  $("#lang").value = lang;
+  filterGear();
+}
+$("#lang").onchange = e => { lang = e.target.value; saveLang(lang); applyLang(); };
+applyLang();
 </script>
 </body>
 </html>

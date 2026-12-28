@@ -126,6 +126,14 @@
     .chat { right: 8px; left: 8px; width: auto; bottom: 70px; height: min(70vh, calc(100vh - 100px)); }
     .chat-toggle { right: 12px; bottom: 12px; }
   }
+  .donate { background: #ffc439; border-color: #ffc439; color: #111; font-weight: 600; }
+  .donate:hover { background: #ffd366; }
+  #donateDlg { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 20px; width: min(340px, calc(100vw - 32px)); text-align: center; }
+  #donateDlg::backdrop { background: #000a; }
+  #donateDlg h2 { margin: 0 0 8px; font-size: 18px; }
+  #donateDlg p { margin: 8px 0; font-size: 14px; }
+  #donateDlg img { display: block; width: 200px; height: 200px; margin: 12px auto; background: #fff; border-radius: 8px; }
+  #donateDlg button { margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -145,6 +153,7 @@
       <option value="fr">🇫🇷 Français</option>
       <option value="it">🇮🇹 Italiano</option>
     </select>
+    <button id="donateBtn" class="donate" data-i18n="donate"></button>
     <div class="tabs">
       <button data-filter="all" class="active" data-i18n="all"></button>
       <button data-filter="pve">PvE</button>
@@ -182,6 +191,13 @@
     <div class="row"><input id="chatText" maxlength="300"><button data-i18n="chatSend"></button></div>
   </form>
 </section>
+<dialog id="donateDlg" aria-labelledby="donateTitle">
+  <h2 id="donateTitle" data-i18n="donateTitle"></h2>
+  <p data-i18n="donateText"></p>
+  <p data-i18n="donateScan"></p>
+  <img src="paypal-qr.png" alt="PayPal QR-Code" loading="lazy">
+  <button id="donateClose" data-i18n="donateClose"></button>
+</dialog>
 <footer><span data-i18n="footer1"></span><br><span data-i18n="footer2"></span></footer>
 
 <script type="module">
@@ -221,6 +237,7 @@ const MVPS = [
 // Übersetzungen
 const I18N = {
   de: {
+    donate: "💛 Spenden", donateTitle: "Seite unterstützen", donateText: "Dir gefällt die Seite? Eine Spende ist freiwillig und ohne Gegenleistung. Danke!", donateScan: "QR-Code mit der PayPal-App scannen:", donateClose: "Schließen",
     memorial: "🏰 Memorial Dungeons",
     chat: "💬 Chat", chatName: "Dein Name", chatMsg: "Nachricht…", chatSend: "Senden", chatEmpty: "Noch keine Nachrichten.", chatClear: "Chat leeren", chatConfirmClear: "Den ganzen Chat für ALLE löschen?", chatNeedName: "Bitte zuerst einen Namen eingeben.", chatDel: "Nachricht löschen", chatSlow: "Bitte kurz warten…",
     pubTitle: "Von Spielern eingetragen – jeder kann ändern", adminTitle: "Admin-Timer – nur mit Gilden-Login änderbar", adminBtnTitle: "Trägt in den Admin-Timer ein",
@@ -245,7 +262,8 @@ const I18N = {
     size: { medium: "Mittel", large: "Groß" },
   },
   en: {
-    memorial: "🏰 Memorial Dungeons (German)",
+    donate: "💛 Donate", donateTitle: "Support this site", donateText: "Enjoying the site? Donations are voluntary and nothing is given in return. Thank you!", donateScan: "Scan the QR code with the PayPal app:", donateClose: "Close",
+    memorial: "🏰 Memorial Dungeons",
     chat: "💬 Chat", chatName: "Your name", chatMsg: "Message…", chatSend: "Send", chatEmpty: "No messages yet.", chatClear: "Clear chat", chatConfirmClear: "Delete the whole chat for EVERYONE?", chatNeedName: "Please enter a name first.", chatDel: "Delete message", chatSlow: "Please wait a moment…",
     pubTitle: "Entered by players – anyone can change it", adminTitle: "Admin timer – only changeable with guild login", adminBtnTitle: "Writes to the admin timer",
     locale: "en-GB", stats: "📊 Online now: {on} · Today: {today} · Yesterday: {yest}", statsTitle: "Visitors per day (each browser counts once a day, anonymous):", cancel: "Cancel",
@@ -269,7 +287,8 @@ const I18N = {
     size: { medium: "Medium", large: "Large" },
   },
   tr: {
-    memorial: "🏰 Memorial Dungeons (Almanca)",
+    donate: "💛 Bağış", donateTitle: "Siteyi destekle", donateText: "Siteyi beğendin mi? Bağışlar gönüllüdür ve karşılığında bir şey verilmez. Teşekkürler!", donateScan: "QR kodunu PayPal uygulamasıyla tara:", donateClose: "Kapat",
+    memorial: "🏰 Memorial Dungeons (İngilizce)",
     chat: "💬 Sohbet", chatName: "Adın", chatMsg: "Mesaj…", chatSend: "Gönder", chatEmpty: "Henüz mesaj yok.", chatClear: "Sohbeti temizle", chatConfirmClear: "Tüm sohbet HERKES için silinsin mi?", chatNeedName: "Lütfen önce bir ad gir.", chatDel: "Mesajı sil", chatSlow: "Lütfen biraz bekle…",
     pubTitle: "Oyuncular tarafından girildi – herkes değiştirebilir", adminTitle: "Yönetici zamanlayıcısı – yalnızca lonca girişiyle değiştirilebilir", adminBtnTitle: "Yönetici zamanlayıcısına yazar",
     locale: "tr-TR", stats: "📊 Şu an çevrimiçi: {on} · Bugün: {today} · Dün: {yest}", statsTitle: "Günlük ziyaretçi (her tarayıcı günde bir kez sayılır, anonim):", cancel: "İptal",
@@ -293,7 +312,8 @@ const I18N = {
     size: { medium: "Orta", large: "Büyük" },
   },
   fr: {
-    memorial: "🏰 Memorial Dungeons (allemand)",
+    donate: "💛 Faire un don", donateTitle: "Soutenir le site", donateText: "Le site te plaît ? Les dons sont volontaires et sans contrepartie. Merci !", donateScan: "Scanne le QR code avec l'application PayPal :", donateClose: "Fermer",
+    memorial: "🏰 Memorial Dungeons (anglais)",
     chat: "💬 Chat", chatName: "Ton nom", chatMsg: "Message…", chatSend: "Envoyer", chatEmpty: "Pas encore de messages.", chatClear: "Vider le chat", chatConfirmClear: "Supprimer tout le chat pour TOUT LE MONDE ?", chatNeedName: "Saisis d'abord un nom.", chatDel: "Supprimer le message", chatSlow: "Patiente un instant…",
     pubTitle: "Saisi par les joueurs – tout le monde peut le modifier", adminTitle: "Timer admin – modifiable uniquement avec connexion guilde", adminBtnTitle: "Enregistre dans le timer admin",
     locale: "fr-FR", stats: "📊 En ligne : {on} · Aujourd'hui : {today} · Hier : {yest}", statsTitle: "Visiteurs par jour (chaque navigateur compte une fois par jour, anonyme) :", cancel: "Annuler",
@@ -317,7 +337,8 @@ const I18N = {
     size: { medium: "Moyen", large: "Grand" },
   },
   it: {
-    memorial: "🏰 Memorial Dungeons (tedesco)",
+    donate: "💛 Dona", donateTitle: "Sostieni il sito", donateText: "Ti piace il sito? Le donazioni sono volontarie e senza nulla in cambio. Grazie!", donateScan: "Scansiona il codice QR con l'app PayPal:", donateClose: "Chiudi",
+    memorial: "🏰 Memorial Dungeons (inglese)",
     chat: "💬 Chat", chatName: "Il tuo nome", chatMsg: "Messaggio…", chatSend: "Invia", chatEmpty: "Ancora nessun messaggio.", chatClear: "Svuota chat", chatConfirmClear: "Eliminare tutta la chat per TUTTI?", chatNeedName: "Inserisci prima un nome.", chatDel: "Elimina messaggio", chatSlow: "Attendi un attimo…",
     pubTitle: "Inserito dai giocatori – chiunque può modificarlo", adminTitle: "Timer admin – modificabile solo con login gilda", adminBtnTitle: "Scrive nel timer admin",
     locale: "it-IT", stats: "📊 Online ora: {on} · Oggi: {today} · Ieri: {yest}", statsTitle: "Visitatori al giorno (ogni browser conta una volta al giorno, anonimo):", cancel: "Annulla",
@@ -580,6 +601,9 @@ function applyLang() {
   tick();
 }
 $("#lang").value = settings.lang;
+$("#donateBtn").onclick = () => $("#donateDlg").showModal();
+$("#donateClose").onclick = () => $("#donateDlg").close();
+$("#donateDlg").onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
 $("#lang").onchange = e => { settings.lang = e.target.value; save(); applyLang(); };
 
 // Gilden-Login
