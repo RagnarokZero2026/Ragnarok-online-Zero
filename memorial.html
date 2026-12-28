@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RO Zero – Memorial Dungeons</title>
+<style>
+  :root {
+    --bg: #14161c; --panel: #1d2029; --row: #242834; --text: #e6e8ee; --muted: #9aa0b1;
+    --pve: #4caf7d; --pvp: #e05656; --soon: #f0b429; --ready: #3fb8ff; --border: #2f3442;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+  a { color: var(--ready); }
+  header { padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  h1 { margin: 0; font-size: 22px; }
+  h2 { margin: 40px 0 6px; font-size: 20px; }
+  h3 { margin: 0; font-size: 16px; }
+  p { margin: 6px 0; }
+  .btn, button { font: inherit; background: #2f3546; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; cursor: pointer; text-decoration: none; }
+  .btn:hover, button:hover { background: #3a4155; }
+  button.active { background: #2c4a6e; border-color: #3a6190; }
+  nav { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px 18px; overflow-x: auto; padding: 12px 24px; background: var(--panel); border-block: 1px solid var(--border); }
+  nav a { color: var(--text); text-decoration: none; white-space: nowrap; }
+  nav a:hover { color: var(--ready); }
+  main { padding: 0 24px 40px; max-width: 1300px; margin: 0 auto; }
+  .small { font-size: 13px; color: var(--muted); }
+  .note { margin-top: 20px; padding: 10px 14px; border: 1px solid #6b5520; background: #2c2718; border-radius: 8px; font-size: 14px; }
+  .grid { display: grid; gap: 12px; margin-top: 12px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  .card { background: var(--row); border-radius: 8px; padding: 14px; min-width: 0; }
+  .dungeons { grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); }
+  .head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .lv { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #3a4155; white-space: nowrap; }
+  .new { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--soon); color: #111; }
+  .navi { font: 13px Consolas, monospace; padding: 2px 8px; }
+  .label { margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; }
+  .chip img { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th { text-align: left; color: var(--muted); font-size: 13px; font-weight: 600; }
+  th, td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  td img.mob { width: 36px; height: 36px; object-fit: contain; vertical-align: middle; margin-right: 6px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  input[type=search] { font: inherit; flex: 1 1 240px; background: #151821; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
+  .set { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .set .title { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .bonus { color: #b9e6cb; font-size: 14px; }
+  .item { display: flex; gap: 12px; }
+  .item > img { width: 69px; height: 94px; object-fit: contain; background: #fff; border-radius: 6px; flex-shrink: 0; }
+  .item ul { margin: 4px 0; padding: 0; list-style: none; font-size: 14px; }
+  .item > div { min-width: 0; }
+  .recipe { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 13px; }
+  .ess h3 { margin-bottom: 4px; }
+  .ess ul { margin: 2px 0 8px; padding-left: 18px; font-size: 14px; }
+  .pages { display: flex; gap: 4px; padding: 8px 24px 0; background: var(--panel); border-bottom: 1px solid var(--border); }
+  .pages a { padding: 8px 16px; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; }
+  .pages a:hover { color: var(--text); }
+  .pages a[aria-current] { color: var(--text); font-weight: 600; border-color: var(--ready); }
+  .boss { display: flex; gap: 14px; align-items: center; margin: 12px 0; padding: 12px; background: #1a1d26; border-radius: 8px; }
+  .boss > img { width: 96px; height: 120px; object-fit: contain; flex-shrink: 0; }
+  .boss h4 { margin: 0 0 4px; font-size: 16px; }
+  .boss dl { display: grid; grid-template-columns: auto 1fr; gap: 1px 12px; margin: 0; font-size: 14px; }
+  .boss dt { color: var(--muted); } .boss dd { margin: 0; }
+  .card > ul { margin: 6px 0; padding-left: 20px; }
+  details { margin-top: 12px; } summary { cursor: pointer; font-size: 14px; }
+  [hidden] { display: none !important; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+  :focus-visible { outline: 2px solid var(--ready); outline-offset: 2px; }
+  @media (max-width: 800px) { .pages { padding: 6px 10px 0; } .pages a { padding: 8px 10px; } header, nav { padding: 12px; } main { padding: 0 12px 30px; } h1 { font-size: 18px; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="pages"><a href="index.html">⚔️ MVP Timer</a><a href="memorial.html" aria-current="page">🏰 Memorial Dungeons</a></div>
+<header>
+  <h1>🏰 RO Zero – Memorial Dungeons</h1>
+</header>
+<nav aria-label="Bereiche">
+  <a href="#dungeons">Dungeons</a><a href="#ausruestung">Ausrüstung</a><a href="#material">Material &amp; NPCs</a><a href="#verzauberung">Verzauberung</a><a href="#essenzen">Essenzen</a>
+</nav>
+<main>
+  <div class="note"><b>Was ist sicher?</b> Die Werte der Expeditionary-Force-Teile (Lv. 80) stammen aus Screenshots im Spiel. Der Rest kommt von Fan-Seiten, die sich teils auf Taiwan oder Korea stützen. Chancen, Kosten und Belohnungen können auf Global abweichen.</div>
+
+  <h2 id="dungeons">Dungeons</h2>
+  <p class="small">Zutritt einmal am Tag mit Party. Klick auf eine Position kopiert den Navi-Befehl.</p>
+  <div class="grid dungeons" id="dgList"></div>
+
+  <h2 id="ausruestung">Ausrüstung</h2>
+  <p class="small">Jede Stufe wird aus der vorherigen hergestellt. Dabei entsteht ein neues Teil: Verfeinerung, Karte und Verzauberung des alten gehen verloren.</p>
+  <div class="tools"><input type="search" id="q" placeholder="Teil oder Wert suchen, z. B. MATK" aria-label="Ausrüstung suchen"><span id="tiers" class="chips"></span></div>
+  <div id="gear"></div>
+  <p id="none" hidden>Nichts gefunden. Anderen Suchbegriff oder „Alle“ wählen.</p>
+
+  <h2 id="material">Material &amp; NPCs</h2>
+  <div class="grid dungeons" id="mat"></div>
+
+  <h2 id="verzauberung">Verzauberung</h2>
+  <p>Beim Enchant Guild Staff <span id="enchNpc"></span>. Ein Versuch kostet 100.000 Zeny.</p>
+  <p class="small">MidgardHub nennt dafür noch zwei NPCs in prt_in (135/35 und 135/28); zwei andere Quellen nennen prt_fild05. Zurücksetzen klappt zu 70 % gegen Zeny (Quellen: 100.000 oder 10 Mio., also vorher den Preis beim NPC prüfen) oder sicher mit 1 Zelstar. Laut Korea-Quelle kann das Teil beim Zeny-Reset zerbrechen.</p>
+  <p class="small">Die Chancen stammen aus Taiwan. Für die Lv.-80-Teile gibt es noch keine bestätigten Verzauberungsdaten.</p>
+  <div class="scroll"><table id="ench"></table></div>
+
+  <h2 id="essenzen">Essenzen</h2>
+  <p class="small">Nur auf Rüstungen ab +9. Chance je Essenz: Basisklassen Lv. 1 2,03 %; zweite Klassen Lv. 1 0,050 %, Lv. 2 0,025 %. „Delay“ ist der After Attack Delay: weniger Delay heißt mehr ASPD.</p>
+  <div class="tools" id="essTabs"></div>
+  <div class="grid" id="ess"></div>
+</main>
+<footer>Quellen: <a href="https://midgardhub.com/guides/memorial-dungeons">midgardhub.com</a>, <a href="https://ragnadex.com/de/memorial/gear/">ragnadex.com</a>, <a href="https://zerocompass.net/en/memorial-dungeons/">zerocompass.net</a>, eigene Screenshots · Bilder: divine-pride.net, © Gravity<br>Stand: 28.12.2026 · Fan-Seite, nicht mit Gravity verbunden</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+// Materialien: Kürzel -> [Bild-ID, Name]
+const M = {
+  faint: [25424, "Faintly Glowing Crystal"], blue: [25475, "Crystal of Blue Light"], box: [23649, "Jellopy Fragment Box"],
+  mith: [25429, "Mithril Ore"], relu: [757, "Rough Elunium"], rori: [756, "Rough Oridecon"], elu: [985, "Elunium"], ori: [984, "Oridecon"],
+  wind: [992, "Wind of Verdure"], red: [990, "Red Blood"], cry: [991, "Crystal Blue"], green: [993, "Green Live"],
+  emerald: [25457, "Cursed Emerald"], opal: [25458, "Shimmering Opal"], saph: [25459, "Sapphire of the Blue Sea"], ruby: [25460, "Ruby Soaked in Blood"],
+  fPor: [25465, "Poring Jello Fragment"], fPop: [25466, "Poporing Jello Fragment"], fDro: [25467, "Drops Jello Fragment"], fDev: [25468, "Deviling Jello Fragment"], fAng: [25469, "Angeling Jello Fragment"],
+  C: [25470, "Crimson Jellostone"], W: [25471, "Wind of Verdure Jellostone"], D: [25472, "Dusk Jellostone"], X: [25473, "Chaos Jellostone"], H: [25474, "Holy Jellostone"],
+};
+const pic = id => `<img src="memorial/${id}.png" alt="" loading="lazy">`;
+const chip = (k, n) => `<span class="chip">${pic(M[k][0])}${n ? n + "× " : ""}${M[k][1]}</span>`;
+const chips = ks => `<div class="chips">${ks.map(k => chip(k)).join("")}</div>`;
+const navi = p => `<button class="navi" data-navi="${p}" title="Navi-Befehl kopieren">${p}</button>`;
+const HARD = ["mith", "relu", "rori", "elu", "ori", "wind", "red", "cry", "green"];
+
+// Boss: [Bild, Name, Lv., HP, Rasse, Größe, Element, Tipp zum Element] · Monster: [Bild, Name, Lv., HP, Element]
+const DUNGEONS = [
+  { name: "Poring Village", lv: "Lv. 30–60", npc: "Emily", pos: "prt_fild05 145/235",
+    boss: [3810, "King Poring", 35, 140000, "Formlos", "Groß", "Neutral 2", "Keine Schwäche; Ghost wirkt nicht"],
+    tips: ["Jede Welle komplett besiegen, erst dann öffnet sich der Weg.", "Blaue Säulen nutzen: Die Verwandlung hilft im nächsten Abschnitt.", "Vor King Poring kommen zwei Zwischenbosse: Amering und Goldring."],
+    days: [["Mo", "fPor"], ["Di", "fPop"], ["Mi", "fDro"], ["Do", "fDev"], ["Fr", "fAng"], ["Sa/So", "box"]],
+    mobs: [[3812, "Amering (Zwischenboss)", 35, 72810, "Gift 1"], [3811, "Goldring (Zwischenboss)", 35, 72118, "Heilig 1"], [3813, "Drops", 35, 1095, "Feuer 1"], [3814, "Poporing", 36, 1167, "Wind 1"], [3815, "Poring", 34, 1023, "Erde 1"], [3816, "Marin", 33, 960, "Wasser 1"]] },
+  { name: "Orc's Memory", lv: "ab Lv. 59", npc: "Calm Scientist", pos: "gef_fild10 231/203",
+    boss: [3901, "Fallen Orc Hero", 70, 2110562, "Demi-Human", "Groß", "Erde 2", "Feuer"],
+    tips: ["Zuerst die Shaman's Flowers zerstören. Jede, die steht, macht den Boss stärker.", "Die Blumen haben nur 5 HP, wachsen aber nach: am besten einen Fernkämpfer dafür einteilen.", "Erd-Resistenz hilft gegen den Boss, Heilig oder Feuer gegen die untoten Orks."],
+    normal: ["faint"], gear: "Subjugation Team's Armor, Subjugation Team's Shoulder Belt", hard: ["emerald", ...HARD],
+    mobs: [[3903, "Shaman's Flower", 98, 5, "Erde 1"], [3897, "Orc Skeleton", 60, 4458, "Untot 1"], [3898, "Orc Zombie", 60, 4475, "Untot 1"], [1213, "High Orc", 80, 7512, "Feuer 2"], [1189, "Orc Archer", 80, 8199, "Erde 1"]] },
+  { name: "Prontera Underground Sewer", lv: "ab Lv. 59", npc: "Underground Management Director", pos: "prt_fild05 265/208",
+    boss: [3975, "Ancient Golden Thief Bug", 60, 1200000, "Insekt", "Groß", "Feuer (Stufe 1 oder 2, Quellen uneinig)", "Wasser"],
+    tips: ["Alle Eier zerstören, auch in den Seitengängen. Davon hängt ab, ob der Boss erscheint.", "Vor dem letzten Treffer den Bossraum absuchen: Übrige Eier kosten euch die zweite Truhe.", "Aus den Giftflächen herausgehen. Feuer-Resistenz und Gegengift mitnehmen."],
+    normal: ["faint"], gear: "Subjugation Team's Ring, Subjugation Team Boots", hard: ["opal", ...HARD],
+    mobs: [[3974, "Ancient Thief Bug Egg", 60, 10, "Schatten 1"], [3972, "Sewer Giant Thief Bug", 60, 3330, "Schatten 1"], [3973, "Sewer Thief Bug", 60, 200, "Neutral 3"]] },
+  { name: "Ant Hell", lv: "ab Lv. 70", npc: "Memorial Association Member", pos: "prt_fild06 37/197",
+    boss: [20076, "Cannibal Maya", 70, 2200000, "Insekt", "Groß", "Erde 4", "Feuer"],
+    tips: ["Zuerst alle Giftgeysire stilllegen, dann Maya angreifen.", "Maya hat viel DEF und wenig MDEF: Magie wirkt besser.", "Wenn sie geschwächt ist, mit vollem Schaden angreifen. Gegengift mitnehmen."],
+    normal: ["faint", "blue", "box"], hard: ["ruby", ...HARD],
+    mobs: [[20077, "Cannibal Deniro", 70, 5000, "Erde 1"], [20078, "Cannibal Vitata", 71, 5000, "Erde 1"], [20079, "Cannibal Andre", 70, 5000, "Erde 1"], [20080, "Cannibal Pierre", 70, 500, "Erde 1"]] },
+];
+const bossHtml = b => `<div class="boss"><img src="memorial/${b[0]}.png" alt="${b[1]}"><div><h4>👑 ${b[1]}</h4><dl>
+  <dt>Level</dt><dd>${b[2]}</dd><dt>HP</dt><dd>${b[3].toLocaleString("de-DE")}</dd><dt>Element</dt><dd>${b[6]}</dd><dt>Schwäche</dt><dd>${b[7]}</dd><dt>Typ</dt><dd>${b[4]}, ${b[5]}</dd></dl></div></div>`;
+$("#dgList").innerHTML = DUNGEONS.map(d => `<article class="card">
+  <div class="head"><h3>${d.name}</h3><span class="lv">${d.lv}</span></div>
+  <p>${d.npc} ${navi(d.pos)}</p>${bossHtml(d.boss)}<ul>${d.tips.map(t => `<li>${t}</li>`).join("")}</ul>
+  ${d.days ? `<div class="label">Fragment des Tages</div><div class="chips">${d.days.map(([t, k]) => `<span class="chip"><b>${t}</b>${chip(k)}</span>`).join("")}</div>`
+  : `<div class="label">Normal</div>${chips(d.normal)}${d.gear ? `<p>${d.gear}</p>` : ""}
+    <div class="label">Schwer, zusätzlich (ab 7 Spielern mehr Belohnung)</div>${chips(d.hard)}`}
+  <details><summary>Weitere Monster (${d.mobs.length})</summary><div class="scroll"><table><tr><th>Name</th><th>Lv.</th><th>Element</th><th class="num">HP</th></tr>
+    ${d.mobs.map(m => `<tr><td><img class="mob" src="memorial/${m[0]}.png" alt="" loading="lazy">${m[1]}</td><td>${m[2]}</td><td>${m[4]}</td><td class="num">${m[3].toLocaleString("de-DE")}</td></tr>`).join("")}</table></div></details>
+</article>`).join("");
+
+// Teil: [Bild, Name, Typ, DEF, Gewicht, Werte, Rezept [Ausgangsteil, {Steine}]]
+const rec = (from, stones) => ({ from, stones });
+const SETS = [
+  { t: 80, name: "Expeditionary Force: Nahkampf", bonus: "ATK +25", sum: "ab Gesamt-Verfeinerung 25: Delay −7 % (mehr ASPD), kritischer Schaden +2 %, feste Zauberzeit −10 %", items: [
+    ["ef-chain-mail", "Expeditionary Force Chain Mail", "Rüstung", null, null, ["STR +1, AGI +1", "MHP +700, MSP +50", "MDEF +5, DEF +40", "Ab +5: DEF +15, MHP +100"], rec("Expedition's Armor", { C: 4 })],
+    ["ef-cloak", "Expeditionary Force Cloak", "Umhang", 16, 40, ["Delay −5 % (mehr ASPD)", "FLEE +15", "Ab +5: AGI +1"], rec("Expedition Manteau", { X: 4 })],
+    ["ef-greaves", "Expeditionary Force Greaves", "Schuhe", 20, 40, ["HP-Regeneration +18 %", "SP-Regeneration +5 %", "Ab +5: STR +2"], rec("Expedition Boots", { C: 4 })],
+    ["ef-ring", "Expeditionary Force Ring", "Accessoire", 0, 10, ["STR +3, AGI +1"], rec("Expedition Ring", { H: 6 })]] },
+  { t: 80, name: "Expeditionary Force: Fernkampf", bonus: "ATK +25", sum: "ab Gesamt-Verfeinerung 25: Delay −7 % (mehr ASPD), physischer Fernkampf-Waffenschaden +2 %, feste Zauberzeit −10 %", items: [
+    ["ef-cloth-armor", "Expeditionary Force Cloth Armor", "Rüstung", null, null, ["DEX +1, AGI +1", "MHP +500, MSP +60", "MDEF +5, DEF +40", "Ab +5: DEF +15, MSP +20"], rec("Expedition's Armor", { C: 2, X: 2 })],
+    ["ef-scout-cloak", "Expeditionary Force Scout Cloak", "Umhang", 15, 40, ["Delay −3 % (mehr ASPD)", "FLEE +20", "Ab +5: Delay −2 % (mehr ASPD)"], rec("Expedition Manteau", { C: 2, X: 2 })],
+    ["ef-boots", "Expeditionary Force Boots", "Schuhe", 18, 40, ["HP-Regeneration +15 %", "SP-Regeneration +7 %", "Ab +5: DEX +2"], rec("Expedition Boots", { X: 4 })],
+    ["ef-glove", "Expeditionary Force Glove", "Accessoire", 0, 10, ["DEX +3, AGI +1"], rec("Expedition Ring", { H: 6 })]] },
+  { t: 80, name: "Expeditionary Force: Magie", bonus: "MATK +25", sum: "ab Gesamt-Verfeinerung 25: MATK +2 %, variable Zauberzeit −7 %, feste Zauberzeit −10 %", items: [
+    ["ef-robe", "Expeditionary Force Robe", "Rüstung", 61, null, ["INT +1, DEX +1", "MHP +500, MSP +70", "MDEF +5, DEF +40", "Ab +5: DEF +10, MSP +20"], rec("Expedition's Robe", { W: 4 })],
+    ["ef-muffler", "Expeditionary Force Muffler", "Umhang", 14, 35, ["Variable Zauberzeit −3 %", "FLEE +16", "Ab +5: variable Zauberzeit −4 %"], rec("Expedition Muffler", { W: 2, H: 2 })],
+    ["ef-shoes", "Expeditionary Force Shoes", "Schuhe", 16, 35, ["HP-Regeneration +12 %", "SP-Regeneration +10 %", "Ab +5: INT +2"], rec("Expedition Shoes", { W: 4 })],
+    ["ef-magic-ring", "Expeditionary Force Magic Ring", "Accessoire", 0, 10, ["INT +3, DEX +1"], rec("Expedition Magic Ring", { H: 6 })]] },
+  { t: 80, name: "Expeditionary Force: Heilung", bonus: "MATK +25", sum: "ab Gesamt-Verfeinerung 25: Heilmenge +2 %, variable Zauberzeit −7 %, feste Zauberzeit −10 %", items: [
+    ["ef-garb", "Expeditionary Force Garb", "Rüstung", null, null, ["INT +1, VIT +1", "MHP +600, MSP +60", "MDEF +5, DEF +40", "Ab +5: DEF +10, MHP +100"], rec("Expedition's Robe", { W: 2, H: 2 })],
+    ["ef-cape", "Expeditionary Force Cape", "Umhang", 13, 30, ["Variable Zauberzeit −5 %", "FLEE +12", "Ab +5: Resistenz gegen Neutral +3 %"], rec("Expedition Muffler", { H: 4 })],
+    ["ef-magic-shoes", "Expeditionary Force Magic Shoes", "Schuhe", 15, 30, ["HP-Regeneration +15 %", "SP-Regeneration +7 %", "Ab +5: Heilmenge +2 %"], rec("Expedition Shoes", { H: 4 })],
+    ["ef-necklace", "Expeditionary Force Necklace", "Accessoire", 0, 10, ["INT +3, VIT +1"], rec("Expedition Magic Ring", { H: 6 })]] },
+  { t: 70, name: "Expedition: Physisch", bonus: "ATK +20", sum: "ab Gesamt-Verfeinerung 21: Delay −5 % (mehr ASPD), feste Zauberzeit −5 %", items: [
+    [15221, "Expedition's Armor", "Rüstung", 56, 50, ["MHP +500, MSP +30", "MDEF +5, DEF +30", "Ab +3: DEF +10, MHP +50"], rec("Subjugation Team's Armor", { C: 2 })],
+    [20868, "Expedition Manteau", "Umhang", 14, 30, ["Resistenz gegen Neutral +8 %", "FLEE +15", "Ab +3: FLEE +3"], rec("Subjugation Team's Shoulder Belt", { X: 1 })],
+    [22151, "Expedition Boots", "Schuhe", 16, 30, ["HP-Regeneration +15 %", "SP-Regeneration +5 %", "Ab +3: AGI +1"], rec("Subjugation Team Boots", { C: 1, X: 1 })],
+    [28540, "Expedition Ring", "Accessoire", 0, 10, ["STR +3"], rec("Subjugation Team's Ring", { D: 3 })]] },
+  { t: 70, name: "Expedition: Magie", bonus: "MATK +20", sum: "ab Gesamt-Verfeinerung 21: variable Zauberzeit −5 %, feste Zauberzeit −5 %", items: [
+    [15222, "Expedition's Robe", "Rüstung", 51, 45, ["MHP +400, MSP +50", "MDEF +5, DEF +30", "Ab +3: DEF +5, MSP +10"], rec("Subjugation Team's Armor", { W: 2 })],
+    [20869, "Expedition Muffler", "Umhang", 13, 25, ["Resistenz gegen Neutral +9 %", "FLEE +12", "Ab +3: Resistenz gegen Neutral +1 %"], rec("Subjugation Team's Shoulder Belt", { H: 1 })],
+    [22152, "Expedition Shoes", "Schuhe", 14, 25, ["HP-Regeneration +10 %", "SP-Regeneration +7 %", "Ab +3: VIT +1"], rec("Subjugation Team Boots", { W: 1, H: 1 })],
+    [28541, "Expedition Magic Ring", "Accessoire", 0, 10, ["INT +3"], rec("Subjugation Team's Ring", { H: 3 })]] },
+  { t: 60, name: "Subjugation Team", bonus: "ATK +15, MATK +15", sum: "ab Gesamt-Verfeinerung 17: Delay −3 % (mehr ASPD), variable Zauberzeit −5 %", items: [
+    [15220, "Subjugation Team's Armor", "Rüstung", 46, 30, ["MHP +300, MSP +20", "MDEF +5, DEF +20"], "Truhe in Orc's Memory"],
+    [20867, "Subjugation Team's Shoulder Belt", "Umhang", 12, 20, ["Resistenz gegen Neutral +7 %", "FLEE +10"], "Truhe in Orc's Memory"],
+    [22150, "Subjugation Team Boots", "Schuhe", 12, 25, ["HP-Regeneration +5 %", "SP-Regeneration +3 %"], "Truhe im Prontera Underground Sewer"],
+    [28539, "Subjugation Team's Ring", "Accessoire", 0, 10, ["STR +2, INT +2"], "Truhe im Prontera Underground Sewer"]] },
+  { t: 50, name: "Accessoires aus Edelsteinen", intro: "Verfeinerbar. Je 15 Edelsteine und 10 Mithril beim Suspicious Processor.", items: [
+    [28568, "Cursed Emerald Earring", "Accessoire rechts", 3, 50, ["DEX +2, AGI +2", "Ab +7: DEX +2, AGI +2", "Ab +9: Delay −2 % je 25 Base-Level"], { gem: "emerald", src: "Orc's Memory (Schwer)" }],
+    [28569, "Shimmering Opal Earrings", "Accessoire rechts", 3, 50, ["INT +2, VIT +2", "Ab +7: INT +2, VIT +2", "Ab +9: variable Zauberzeit −2 % je 25 Base-Level"], { gem: "opal", src: "Prontera Underground Sewer (Schwer)" }],
+    [28570, "Ring of Blue Oath", "Accessoire links", 3, 50, ["INT +2, DEX +2", "Ab +7: INT +2, DEX +2", "Ab +9: Feuer- und Wasser-Magieschaden +1 % je 20 Base-Level"], { gem: "saph", src: "Izlude, laut Roadmap ab Januar 2027" }],
+    [28571, "Red Oath Ring", "Accessoire links", 3, 50, ["LUK +2, AGI +2", "Ab +7: LUK +2, AGI +2", "Ab +9: kritischer Schaden +1 % je 20 Base-Level"], { gem: "ruby", src: "Ant Hell (Schwer)" }]] },
+  { t: 30, name: "Kopfbedeckungen aus Poring Village", intro: "Beide sitzen unten und verwandeln euch bei physischen Angriffen manchmal 5 Sekunden lang. Dabei lauft ihr schneller (nicht zusammen mit Increase Agility).", items: [
+    [19239, "Poring Village Carrot", "Kopf unten", 0, 10, ["Verwandlung in Lunatic"], "Truhe in Poring Village (Glück)"],
+    [19238, "Poring Village Leek", "Kopf unten", 0, 10, ["Verwandlung in Smokie"], "Truhe in Poring Village (Glück)"]] },
+];
+const crystalOf = t => t === 80 ? "blue" : "faint";
+function recipe(r, t) {
+  if (typeof r === "string") return `<b>Fundort:</b> ${r}`;
+  if (r.gem) return `<div class="chips">${chip(r.gem, 15)}<span>10× Mithril</span></div><b>Edelstein aus:</b> ${r.src}`;
+  return `<b>Herstellung aus:</b> ${r.from}<div class="chips">${chip(crystalOf(t), 50)}${Object.entries(r.stones).map(([k, n]) => chip(k, n)).join("")}</div>`;
+}
+function total(s) {
+  if (!s.items[0][6].stones) return "";
+  const sum = {};
+  s.items.forEach(i => Object.entries(i[6].stones).forEach(([k, n]) => sum[k] = (sum[k] || 0) + n));
+  return `<div class="label">Material für alle 4 Teile${s.t === 80 ? " (laut ragnadex.com, im Spiel noch nicht geprüft)" : ""}</div><div class="chips">${chip(crystalOf(s.t), s.items.length * 50)}${Object.entries(sum).map(([k, n]) => chip(k, n)).join("")}</div>`;
+}
+$("#gear").innerHTML = SETS.map(s => `<section class="set" data-t="${s.t}">
+  <div class="title"><h3>${s.name}</h3><span class="lv">Lv. ${s.t}</span>${s.t === 80 ? '<span class="new">NEU</span>' : ""}</div>
+  ${s.bonus ? `<p class="bonus"><b>Set mit 4 Teilen:</b> ${s.bonus}; ${s.sum}</p>` : `<p class="small">${s.intro}</p>`}${total(s)}
+  <div class="grid">${s.items.map(i => `<article class="card item">${pic(i[0])}<div><h3>${i[1]}</h3>
+    <div class="small">${i[2]}${i[3] === null ? "" : ` · DEF ${i[3]}`}${i[4] === null ? "" : ` · Gewicht ${i[4]}`}</div>
+    <ul>${i[5].map(x => `<li>${x}</li>`).join("")}</ul><div class="recipe">${recipe(i[6], s.t)}</div></div></article>`).join("")}</div></section>`).join("");
+
+let tier = "all";
+$("#tiers").innerHTML = [["all", "Alle"], [80, "Lv. 80 (neu)"], [70, "Lv. 70"], [60, "Lv. 60"], [50, "Accessoires"], [30, "Kopf"]].map(([v, n]) => `<button data-t="${v}" aria-pressed="${v === "all"}" class="${v === "all" ? "active" : ""}">${n}</button>`).join("");
+function filterGear() {
+  const q = $("#q").value.trim().toLowerCase();
+  let any = false;
+  document.querySelectorAll(".set").forEach(s => {
+    const okTier = tier === "all" || s.dataset.t === tier;
+    const whole = [...s.children].filter(c => !c.classList.contains("grid")).some(c => c.textContent.toLowerCase().includes(q));
+    let hit = false;
+    s.querySelectorAll(".item").forEach(c => { const ok = whole || c.textContent.toLowerCase().includes(q); c.hidden = !ok; hit ||= ok; });
+    s.hidden = !(okTier && hit); any ||= !s.hidden;
+  });
+  $("#none").hidden = any;
+}
+const pick = (box, b) => box.querySelectorAll("button").forEach(x => { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b); });
+$("#q").oninput = filterGear;
+$("#tiers").onclick = e => { const b = e.target.closest("button"); if (!b) return; tier = b.dataset.t; pick($("#tiers"), b); filterGear(); };
+
+$("#mat").innerHTML = `
+  <article class="card"><h3>Jellostones herstellen</h3><p>Stone Processor ${navi("prt_in 118/31")}</p>
+    ${[["fPor", "C"], ["fPop", "W"], ["fDro", "D"], ["fDev", "X"], ["fAng", "H"]].map(([a, b]) => `<div class="chips">${chip(a)}<span>→</span>${chip(b)}</div>`).join("")}
+    <p class="small">MidgardHub nennt sie Zelostones und den Memory Craftsman's Workshop in Prontera (50, 227).</p>
+    <p>Farbe tauschen: 1 Jellostone + 1 Zelstar → 1 Jellostone deiner Wahl, ${navi("prt_in 118/28")}</p></article>
+  <article class="card"><h3>Ausrüstung aufwerten</h3><p>Equipment Enhancer ${navi("prt_in 118/34")}</p><p>Braucht das alte Teil, 50 Kristalle und Jellostones. Für Lv. 70 sind es Faintly Glowing Crystals, für Lv. 80 Crystals of Blue Light aus Ant Hell.</p></article>
+  <article class="card"><h3>Accessoires herstellen</h3><p>Suspicious Processor ${navi("morocc_in 76/167")}</p><p>15 Edelsteine + 10 Mithril. Laut Taiwan-Quelle geht es auch ohne Mithril, dann mit einer Woche Wartezeit.</p><p>Mithril: 10 Mithril Ore → 1 Mithril bei „Thor's Flame“ in den Gasthäusern von Alberta, Prontera, Morocc, Payon, Geffen und Al De Baran.</p></article>
+  <article class="card"><h3>Karotte und Lauch verzaubern</h3><p>Veggie Enchanter ${navi("prt_fild05 174/238")}</p><p>50 Jellopy + 20.000 Zeny, Erfolg 70 %. Bei einem Fehlschlag kann das Teil zerstört werden. Möglich: ein Statuswert +1, HP +100/+200 oder SP +10/+25/+50.</p></article>`;
+$("#enchNpc").innerHTML = navi("prt_fild05 251/193");
+
+// Chancen in %: alle Teile +0–8 | Umhang +9 | Schuhe +9 | Rüstung +9 Subjugation | Rüstung +9 Expedition
+const ENCH = [["STR, AGI, VIT, INT, DEX, LUK +1 (je)", 6, 7.13, 7.58, 6.75, 5.25], ["STR, AGI, VIT, INT, DEX, LUK +2 (je)", 5, .89, 3.57, .81, 4.9], ["FLEE +3", 5, 3.48, 4.9, 6.54, 4.28], ["CRI +1", 5, 3.48, 4.9, 6.54, 4.28], ["DEF +15", 5, 3.48, 4.9, 6.54, 4.28], ["MDEF +2", 5, 3.48, 4.9, 6.54, 4.28],
+  ["HP +50", 6, 10.7, 4.9, 4.88, 5.25], ["HP +100", 5, 8.91, 3.5, 4.07, 5.25], ["HP +200", 3, 7.58, 2.6, 3.25, 5.25], ["HP +300", null, 6.31, 1.7, 2.44, 3.5], ["HP +400", null, 4.46, .8, 1.66, .805]];
+const pct = v => v === null ? "–" : v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 3 }) + " %";
+$("#ench").innerHTML = `<tr><th>Verzauberung</th><th class="num">Alle Teile<br>+0 bis +8</th><th class="num">Umhang ab +9<br>(4. Slot)</th><th class="num">Schuhe ab +9<br>(4. Slot)</th><th class="num">Rüstung ab +9<br>Subjugation</th><th class="num">Rüstung ab +9<br>Expedition</th></tr>` +
+  ENCH.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="num">${pct(v)}</td>`).join("")}</tr>`).join("");
+
+// Essenzen: [Gruppe, Klasse, Essenz, Lv. 1, Lv. 2]
+const B3 = "Schaden von Cold Bolt, Fire Bolt und Lightning Bolt";
+const ESS = [
+  ["Swordsman", "Swordsman", "", ["Magnum Break: SP-Kosten −10", "Delay −1 % je 2 Level Bash"], ["Magnum Break: SP-Kosten −10", "Delay −1 % je Level Bash", "Magnum-Break-Schaden +15 % je 2 Verfeinerungen"]],
+  ["Merchant", "Merchant", "", ["ATK +2 je Level Discount", "Delay −1 % je 2 Level Overcharge"], ["ATK +2 je Level Discount", "Delay −1 % je Level Overcharge", "MHP +100 je 2 Verfeinerungen"]],
+  ["Thief", "Thief", "", ["Thief-Klassen: ATK +30", "Delay −1 % je 2 Level Steal"], ["Thief-Klassen: ATK +30", "Delay −1 % je Level Steal", "FLEE +10 je 2 Verfeinerungen"]],
+  ["Mage", "Mage", "", [B3 + " +20 %", "Variable Zauberzeit −1 % je 2 Level Fire Wall"], [B3 + " +20 %", "Variable Zauberzeit −1 % je Level Fire Wall", "MSP +50 je 2 Verfeinerungen"]],
+  ["Acolyte", "Acolyte", "", ["Heal, Increase Agility, Blessing: SP-Kosten −15 %", "Heilmenge +1 % je 2 Level Heal"], ["Heal, Increase Agility, Blessing: SP-Kosten −15 %", "Heilmenge +1 % je Level Heal", "MHP +70 und MSP +30 je 2 Verfeinerungen"]],
+  ["Archer", "Archer", "", ["Double Strafe: SP-Kosten −5", "Bogenschaden +1 % je Level Vulture's Eye"], ["Double Strafe: SP-Kosten −5", "Bogenschaden +2 % je Level Vulture's Eye", "Arrow-Shower-Schaden +5 % je 2 Verfeinerungen"]],
+  ["Swordsman", "Knight", "I", ["CRIT +3 je Level Cavalier Mastery", "Bowling-Bash-Schaden +20 %", "Delay −1 % je Verfeinerung"], ["CRIT +5 je Level Cavalier Mastery", "Bowling-Bash-Schaden +20 %", "Swordsman-Klassen: kritischer Schaden +7 %", "Delay −1 % je Verfeinerung"]],
+  ["Swordsman", "Knight", "II", ["HIT +1 je Level Spear Mastery", "Pierce-Schaden +20 %", "ATK +2 je Verfeinerung"], ["HIT +2 je Level Spear Mastery", "Pierce-Schaden +20 %", "Brandish-Spear-Schaden +40 %", "ATK +2 je Verfeinerung"]],
+  ["Swordsman", "Crusader", "I", ["ATK +3 je Level Faith", "Holy-Cross-Schaden +15 %", "MHP +100 je 2 Verfeinerungen"], ["ATK +5 je Level Faith", "Holy-Cross-Schaden +15 %", "Swordsman-Klassen: DEF +80", "MHP +100 je 2 Verfeinerungen"]],
+  ["Swordsman", "Crusader", "II", ["MATK +3 je Level Faith", "Grand-Cross-Schaden +20 %", "MATK +2 je Verfeinerung"], ["MATK +5 je Level Faith", "Grand-Cross-Schaden +20 %", "Swordsman-Klassen: erhaltene Heilung +15 %", "MATK +2 je Verfeinerung"]],
+  ["Merchant", "Blacksmith", "I", ["Merchant-Klassen: CRIT +10", "Mehr CRIT je 3 Level Maximize Power (Wert nicht angegeben)", "Delay −1 % je Verfeinerung"], ["Merchant-Klassen: CRIT +10", "CRIT +5 je Level Maximize Power", "Kritischer Schaden +1 % je Level Weaponry Research", "Delay −1 % je Verfeinerung"]],
+  ["Merchant", "Blacksmith", "II", ["LUK +1 je Level Skin Tempering", "DEX +10", "LUK +1 je 2 Verfeinerungen"], ["LUK +2 je Level Skin Tempering", "DEX +10", "Merchant-Klassen: DEX +10, LUK +10", "LUK +1 je 2 Verfeinerungen"]],
+  ["Merchant", "Alchemist", "I", ["ATK +3 je Level Potion Research", "Delay −10 %", "CRIT +5 je 2 Verfeinerungen"], ["ATK +5 je Level Potion Research", "Delay −10 %", "Merchant-Klassen: alle Statuswerte +7", "CRIT +5 je 2 Verfeinerungen"]],
+  ["Merchant", "Alchemist", "II", ["ATK +3 je Level Prepare Potion", "Mammonite-Schaden +100 %", "ATK +2 je Verfeinerung"], ["ATK +5 je Level Prepare Potion", "Mammonite-Schaden +100 %", "Merchant-Klassen: Nahkampfangriffe lösen oft Bash Lv. 10 aus", "ATK +2 je Verfeinerung"]],
+  ["Thief", "Assassin", "I", ["CRIT +3 je Level Grimtooth", "Sonic-Blow-Schaden +20 %", "Kritischer Schaden +1 % je Verfeinerung"], ["CRIT +5 je Level Grimtooth", "Sonic-Blow-Schaden +20 %", "Thief-Klassen: Delay −7 %", "Kritischer Schaden +1 % je Verfeinerung"]],
+  ["Thief", "Assassin", "II", ["FLEE +3 je Level Lefthand Mastery", "Venom-Splasher-Schaden +20 %", "Variable Zauberzeit −3 % je 2 Verfeinerungen"], ["FLEE +5 je Level Lefthand Mastery", "Venom-Splasher-Schaden +40 %", "Variable Zauberzeit −3 % je 2 Verfeinerungen"]],
+  ["Thief", "Rogue", "I", ["ATK +3 je Level Intimidate", "Sightless-Mind-Schaden +20 %", "Delay −1 % je Verfeinerung"], ["ATK +5 je Level Intimidate", "Sightless Mind: Schaden +20 %, SP-Kosten −15 %", "Delay −1 % je Verfeinerung"]],
+  ["Thief", "Rogue", "II", ["HIT +1 je Level Gank", "Back-Stab-Schaden +20 %", "ATK +2 je Verfeinerung"], ["HIT +2 je Level Gank", "Back-Stab-Schaden +40 %", "ATK +2 je Verfeinerung"]],
+  ["Mage", "Wizard", "I", ["Variable Zauberzeit −3 (%) je Level Heaven's Drive", "Schaden von Meteor Storm, Lord of Vermilion und Storm Gust +20 %", "MATK +1 % je 2 Verfeinerungen"], ["Variable Zauberzeit −5 (%) je Level Heaven's Drive", "Schaden von Meteor Storm, Lord of Vermilion und Storm Gust +20 %", "Mage-Klassen: FLEE +30", "MATK +1 % je 2 Verfeinerungen"]],
+  ["Mage", "Wizard", "II", ["Variable Zauberzeit −2 (%) je Level Lord of Vermilion", "Jupitel-Thunder-Schaden +20 %", "MATK +2 je Verfeinerung"], ["Variable Zauberzeit −3 (%) je Level Lord of Vermilion", "Jupitel-Thunder-Schaden +40 %", "MATK +2 je Verfeinerung"]],
+  ["Mage", "Sage", "I", ["MATK +3 je Level Hindsight", "Schaden von Heaven's Drive und Earth Spike +20 %", "Delay −1 % je Verfeinerung"], ["MATK +5 je Level Hindsight", "Schaden von Heaven's Drive und Earth Spike +20 %", "ASPD +1", "Erd-Magieschaden +15 %", "Delay −1 % je Verfeinerung"]],
+  ["Mage", "Sage", "II", ["MATK +3 je Level Study", B3 + " +20 %", "MATK +2 je Verfeinerung"], ["MATK +5 je Level Study", B3 + " +40 %", "MATK +2 je Verfeinerung"]],
+  ["Acolyte", "Priest", "I", ["Variable Zauberzeit −3 (%) je Level Magnificat", "Magnus-Exorcismus-Schaden +20 %", "Magnus-Exorcismus-Schaden +5 % je 2 Verfeinerungen"], ["Variable Zauberzeit −5 (%) je Level Magnificat", "Magnus-Exorcismus-Schaden +20 %", "Acolyte-Klassen: MATK +7 %, Heilmenge +15 %", "Magnus-Exorcismus-Schaden +5 % je 2 Verfeinerungen"]],
+  ["Acolyte", "Priest", "II", ["ATK +3 je Level Mace Mastery", "Kritischer Schaden +15 %", "ATK +2 je Verfeinerung"], ["ATK +5 je Level Mace Mastery", "Kritischer Schaden +15 %", "Acolyte-Klassen: Nahkampfangriffe lösen oft Bash Lv. 10 aus", "ATK +2 je Verfeinerung"]],
+  ["Acolyte", "Monk", "I", ["ATK +3 je Level Demon Bane", "Raging-Quadruple-Blow-Schaden +20 %", "Raging-Thrust-Schaden +5 % je 2 Verfeinerungen"], ["ATK +5 je Level Demon Bane", "Raging-Quadruple-Blow-Schaden +20 %", "Acolyte-Klassen: Nahkampfangriffe lösen oft Hindsight und Summon Spirit Sphere aus", "Raging-Thrust-Schaden +5 % je 2 Verfeinerungen"]],
+  ["Acolyte", "Monk", "II", ["Occult Impaction: variable Zauberzeit −3 (%) je Level Demon Bane", "Occult-Impaction-Schaden +20 %", "Occult-Impaction-Schaden +5 % je 2 Verfeinerungen"], ["Occult Impaction: variable Zauberzeit −5 (%) je Level Demon Bane", "Occult-Impaction-Schaden +20 %", "Occult Impaction löst oft Summon Spirit Sphere aus", "Occult-Impaction-Schaden +5 % je 2 Verfeinerungen"]],
+  ["Archer", "Hunter", "I", ["Delay −2 % je Level Blitz Beat", "Blitz-Beat-Schaden +40 %", "LUK +1 je Verfeinerung"], ["Delay −3 % je Level Blitz Beat", "Blitz-Beat-Schaden +80 %", "LUK +1 je Verfeinerung"]],
+  ["Archer", "Hunter", "II", ["ATK +3 je Level Beastbane", "Double-Strafe-Schaden +20 %", "Physischer Fernkampfschaden +3 % je 2 Verfeinerungen"], ["ATK +5 je Level Beastbane", "Double-Strafe-Schaden +40 %", "Physischer Fernkampfschaden +3 % je 2 Verfeinerungen"]],
+  ["Archer", "Bard & Dancer", "I", ["Amp-Abklingzeit sinkt um die Summe der Level von Music Lessons und Dance Lessons", "Amp-Abklingzeit −60 Sek.", "MSP +30 je 2 Verfeinerungen"], ["Amp-Abklingzeit sinkt um das 3-Fache der Summe von Music Lessons und Dance Lessons", "Amp-Abklingzeit −60 Sek.", "Archer-Klassen: natürliche SP-Regeneration +50 %", "MSP +30 je 2 Verfeinerungen"]],
+  ["Archer", "Bard & Dancer", "II", ["ATK +3 je Level Music Lessons oder Dance Lessons", "Schaden von Melody Strike oder Slinging Arrow +20 %", "Physischer Fernkampfschaden +1 % je 2 Verfeinerungen"], ["ATK +5 je Level Music Lessons oder Dance Lessons", "Schaden von Melody Strike oder Slinging Arrow +40 %", "Physischer Fernkampfschaden +1 % je 2 Verfeinerungen"]],
+];
+const ul = a => `<ul>${a.map(x => `<li>${x}</li>`).join("")}</ul>`;
+$("#ess").innerHTML = ESS.map(([g, c, n, a, b]) => `<article class="card ess" data-g="${g}"><h3>${c}${n ? ` – Essenz ${n}` : ""}</h3><div class="small">${n ? "Expedition-Rüstung" : "Subjugation-Rüstung"}</div><div class="label">Lv. 1</div>${ul(a)}<div class="label">Lv. 2</div>${ul(b)}</article>`).join("");
+$("#essTabs").innerHTML = ["Swordsman", "Merchant", "Thief", "Mage", "Acolyte", "Archer", "Alle"].map(g => `<button data-g="${g}">${g}</button>`).join("");
+function showEss(b) { pick($("#essTabs"), b); document.querySelectorAll(".ess").forEach(c => { c.hidden = b.dataset.g !== "Alle" && c.dataset.g !== b.dataset.g; }); }
+$("#essTabs").onclick = e => { const b = e.target.closest("button"); if (b) showEss(b); };
+showEss($("#essTabs button"));
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-navi]"); if (!b || b.dataset.busy) return;
+  const done = t => { b.dataset.busy = 1; b.textContent = t; setTimeout(() => { b.textContent = b.dataset.navi; delete b.dataset.busy; }, 1200); };
+  const cmd = "/navi " + b.dataset.navi;
+  if (!navigator.clipboard) return prompt("Navi-Befehl:", cmd);
+  navigator.clipboard.writeText(cmd).then(() => done("Kopiert ✓"), () => prompt("Navi-Befehl:", cmd));
+});
+</script>
+</body>
+</html>
