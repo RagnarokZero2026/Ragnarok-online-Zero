@@ -91,8 +91,8 @@
   .chat-form { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--border); }
   .chat-form input { background: #151821; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; min-width: 0; }
   .chat-form .row { display: flex; gap: 6px; } .chat-form .row input { flex: 1; }
-  .pages { display: flex; gap: 4px; padding: 8px 24px 0; background: var(--panel); border-bottom: 1px solid var(--border); }
-  .pages a { padding: 8px 16px; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; }
+  .pages { position: sticky; top: 0; z-index: 9; height: 48px; display: flex; align-items: flex-end; gap: 4px; padding: 0 24px; background: var(--panel); border-bottom: 1px solid var(--border); }
+  .pages a { white-space: nowrap; padding: 8px 16px; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; }
   .pages a:hover { color: var(--text); }
   .pages a[aria-current] { color: var(--text); font-weight: 600; border-color: var(--ready); }
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px 20px 80px; }
@@ -102,7 +102,7 @@
   /* Handy-Ansicht: jede MVP als Karte statt Tabellenzeile */
   @media (max-width: 800px) {
     header { padding: 12px; gap: 8px; }
-    .pages { padding: 6px 10px 0; } .pages a { padding: 8px 10px; }
+    .pages { padding: 0 10px; } .pages a { padding: 8px 10px; }
     h1 { font-size: 18px; }
     .controls { gap: 6px; }
     main { padding: 10px; }
