@@ -251,8 +251,8 @@ $("#q").oninput = filterGear;
 $("#tiers").onclick = e => { const b = e.target.closest("button"); if (!b) return; tier = b.dataset.t; pick($("#tiers"), b); filterGear(); };
 
 $("#mat").innerHTML = `
-  <article class="card"><h3>Jellostones herstellen</h3><p>Stone Processor ${navi("prt_in 118/31")}</p>
-    ${[["fPor", "C"], ["fPop", "W"], ["fDro", "D"], ["fDev", "X"], ["fAng", "H"]].map(([a, b]) => `<div class="chips">${chip(a)}<span>→</span>${chip(b)}</div>`).join("")}
+  <article class="card"><h3>Jellostones herstellen</h3><p>Stone Processor ${navi("prt_in 118/31")}</p><p>5 Fragmente ergeben 1 Jellostone. Die Herstellung dauert 3 Tage, mit 5 Zelstar geht es sofort.</p>
+    ${[["fPor", "C"], ["fPop", "W"], ["fDro", "D"], ["fDev", "X"], ["fAng", "H"]].map(([a, b]) => `<div class="chips">${chip(a, 5)}<span>→</span>${chip(b, 1)}</div>`).join("")}
     <p class="small">MidgardHub nennt sie Zelostones und den Memory Craftsman's Workshop in Prontera (50, 227).</p>
     <p>Farbe tauschen: 1 Jellostone + 1 Zelstar → 1 Jellostone deiner Wahl, ${navi("prt_in 118/28")}</p></article>
   <article class="card"><h3>Ausrüstung aufwerten</h3><p>Equipment Enhancer ${navi("prt_in 118/34")}</p><p>Braucht das alte Teil, 50 Kristalle und Jellostones. Für Lv. 70 sind es Faintly Glowing Crystals, für Lv. 80 Crystals of Blue Light aus Ant Hell.</p></article>
