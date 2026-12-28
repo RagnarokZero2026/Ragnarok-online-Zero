@@ -58,6 +58,7 @@
   :focus-visible { outline: 2px solid var(--ready); outline-offset: 2px; }
   @media (max-width: 800px) { .pages { padding: 0 6px; gap: 0; overflow-x: auto; scrollbar-width: none; } .pages a { padding: 8px 7px; font-size: 14px; } header, nav { padding: 12px; } main { padding: 0 12px 30px; } h1 { font-size: 18px; } }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  .note { margin: 10px 0; padding: 10px 14px; border: 1px solid #6b5520; background: #2c2718; border-radius: 8px; }
   select { font: inherit; background: #2f3546; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
   .mon .top { display: flex; gap: 12px; }
@@ -82,7 +83,8 @@
 <nav aria-label="Bereiche"><a href="#monster">Monster &amp; Drops</a><a href="#spezial">Spezial-Ausrüstung</a><a href="#items">Waffen, Rüstung &amp; Karten</a><a href="#maps">Maps</a></nav>
 <main>
   <h2 id="monster">Monster &amp; Drops</h2>
-  <p class="small">HP, DEF, MDEF und Element stammen aus den Dateien des Global-Clients (außer Whisper Lv. 34: rAthena). Drop-Chancen und Spawns kommen aus rAthena und können im Spiel abweichen. „?“ heißt: Chance unbekannt.</p>
+  <p class="note"><b>Hinweis:</b> Die Datenbank ist eventuell nicht aktuell. Vor allem die HP der Monster können im Spiel anders sein.</p>
+  <p class="small">Drop-Chancen und Spawns können ebenfalls abweichen. „?“ heißt: Chance unbekannt.</p>
   <div class="tools"><input type="search" id="mq" placeholder="Monster oder Drop suchen, z. B. Elunium" aria-label="Monster oder Drop suchen">
     <select id="mm" aria-label="Map"></select><select id="ms" aria-label="Sortierung"><option value="lv">Nach Level</option><option value="hp">Nach HP</option><option value="x">Nach Base-EXP</option><option value="n">Nach Name</option></select></div>
   <p class="small" id="mc" aria-live="polite"></p>
