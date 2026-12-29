@@ -114,7 +114,7 @@
     tr.ready { background: #1d3446; border-color: var(--ready); }
     td, tr.soon td, tr.ready td { background: transparent; padding: 0; border-radius: 0 !important; }
     td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 2px; }
-    td.c-mvp, td.actions { grid-column: span 6; }
+    td.c-mvp, td.actions, td.c-lock { grid-column: span 6; }
     td.hp, td.c-ele, td.c-map { grid-column: span 2; font-size: 14px; }
     td.c-kill, td.c-ann, td.cdk, td.cda { grid-column: span 3; }
     .countdown { font-size: 20px; }
@@ -126,20 +126,11 @@
     .chat { right: 8px; left: 8px; width: auto; bottom: 70px; height: min(70vh, calc(100vh - 100px)); }
     .chat-toggle { right: 12px; bottom: 12px; }
   }
-  .donate { background: #ffc439; border-color: #ffc439; color: #111; font-weight: 600; }
-  #donateBtn { position: sticky; right: 0; margin-left: auto; align-self: center; flex-shrink: 0; padding: 5px 12px; white-space: nowrap; }
-  @media (max-width: 520px) { #donateBtn { padding: 5px 9px; } #donateBtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-  .donate:hover { background: #ffd366; }
-  #donateDlg { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 20px; width: min(340px, calc(100vw - 32px)); text-align: center; }
-  #donateDlg::backdrop { background: #000a; }
-  #donateDlg h2 { margin: 0 0 8px; font-size: 18px; }
-  #donateDlg p { margin: 8px 0; font-size: 14px; }
-  #donateDlg img { display: block; width: 200px; height: 200px; margin: 12px auto; background: #fff; border-radius: 8px; }
-  #donateDlg button { margin-top: 10px; }
 </style>
+<script src="donate.js" defer></script>
 </head>
 <body>
-<div class="pages"><a href="index.html" aria-current="page">⚔️ MVP Timer</a><a href="memorial.html" data-i18n="memorial">🏰 Memorial Dungeons</a><button id="donateBtn" class="donate">💛 <span data-i18n="donate"></span></button></div>
+<div class="pages"><a href="index.html" aria-current="page">⚔️ MVP Timer</a><a href="memorial.html" data-i18n="memorial">🏰 Memorial Dungeons</a></div>
 <header>
   <div>
     <h1>⚔️ RO Zero – MVP Timer</h1>
@@ -192,13 +183,6 @@
     <div class="row"><input id="chatText" maxlength="300"><button data-i18n="chatSend"></button></div>
   </form>
 </section>
-<dialog id="donateDlg" aria-labelledby="donateTitle">
-  <h2 id="donateTitle" data-i18n="donateTitle"></h2>
-  <p data-i18n="donateText"></p>
-  <p data-i18n="donateScan"></p>
-  <img src="paypal-qr.png" alt="PayPal QR-Code" loading="lazy">
-  <button id="donateClose" data-i18n="donateClose"></button>
-</dialog>
 <footer><span data-i18n="footer1"></span><br><span data-i18n="footer2"></span></footer>
 
 <script type="module">
@@ -211,7 +195,6 @@ const API_KEY = "AIzaSyBkTGCXvkDtki9uyGNmWcervU96_c-8xmY";
 // Gemeinsamer Gilden-Account (Firebase Authentication → Nutzer). Das Passwort ist das Gilden-Passwort.
 const GUILD_EMAIL = "unity@gmail.com";
 const LEGACY_ANNOUNCE_DELAY = 10 * 60e3; // nur für alte Einträge vom Ansage-Knopf (dort wurde Ansage − 10 Min. als Tod gespeichert)
-const PUBLIC_MAX_AGE = 3 * 3600e3; // ohne Login: manuelle Zeit höchstens so weit in der Vergangenheit (muss zu database.rules.json passen)
 
 const app = initializeApp({ apiKey: API_KEY, databaseURL: "https://ro-zero-mvp-timer-default-rtdb.europe-west1.firebasedatabase.app" });
 const db = getDatabase(app);
@@ -238,19 +221,17 @@ const MVPS = [
 // Übersetzungen
 const I18N = {
   de: {
-    donate: "Spenden", donateTitle: "Seite unterstützen", donateText: "Dir gefällt die Seite? Eine Spende ist freiwillig und ohne Gegenleistung. Danke!", donateScan: "QR-Code mit der PayPal-App scannen:", donateClose: "Schließen",
     memorial: "🏰 Memorial Dungeons",
     chat: "💬 Chat", chatName: "Dein Name", chatMsg: "Nachricht…", chatSend: "Senden", chatEmpty: "Noch keine Nachrichten.", chatClear: "Chat leeren", chatConfirmClear: "Den ganzen Chat für ALLE löschen?", chatNeedName: "Bitte zuerst einen Namen eingeben.", chatDel: "Nachricht löschen", chatSlow: "Bitte kurz warten…",
-    pubTitle: "Von Spielern eingetragen – jeder kann ändern", adminTitle: "Admin-Timer – nur mit Gilden-Login änderbar", adminBtnTitle: "Trägt in den Admin-Timer ein",
+    pubTitle: "Öffentlicher Timer – nur mit Gilden-Login änderbar", loginNeeded: "Eintragen nur mit Gilden-Login", adminTitle: "Admin-Timer – nur mit Gilden-Login änderbar", adminBtnTitle: "Trägt in den Admin-Timer ein",
     locale: "de-DE", stats: "📊 Jetzt online: {on} · Heute: {today} · Gestern: {yest}", statsTitle: "Besucher pro Tag (jeder Browser zählt einmal am Tag, anonym):", cancel: "Abbrechen",
-    tooOld: "Ohne Gilden-Login darf die Zeit höchstens {h} Std. zurückliegen.",
     announce: "📢 Ansage", announceTitle: "Öffentliche Ansage gesehen – startet den Ansage-Timer (Spawn = Ansage + Respawn-Zeit)", spawnAt: "Spawn {t}", connecting: "● Verbinde mit Datenbank…", all: "Alle", sortBySpawn: "Nach Spawn sortieren",
     warn: "Warnung", minBefore: "Min. vorher", sound: "Ton", notifications: "🔔 Benachrichtigungen",
     login: "🔑 Gilden-Login", logout: "🔓 Gilde (Logout)", resetAll: "Alle zurücksetzen",
     thHp: "HP", thEle: "Element", thMap: "Map", thKill: "Getötet um", thAnn: "Ansage um", thLeftKill: "Rest (Tod)", thLeftAnn: "Rest (Ansage)", thAction: "Aktion",
     footer1: "PvE-Respawn: 3 Std. · PvP-Respawn: 2 Std. · Timer werden live mit allen geteilt (Firebase).",
     footer2: "MVP-Stats: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Bilder: divine-pride.net, © Gravity",
-    noTimer: "Kein Timer", spawned: "Gespawnt!", kill: "Getötet", killOpenTitle: "Offen – jeder darf eintragen",
+    noTimer: "Kein Timer", spawned: "Gespawnt!", kill: "Getötet",
     manualTitle: "Todeszeit manuell eintragen", applyTitle: "Manuelle Zeit übernehmen", resetTitle: "Zurücksetzen",
     enterTime: "Bitte eine Uhrzeit eingeben.", clock: "Uhrzeit: ",
     warnNotify: "{label} spawnt in {min} Min.!", spawnNotify: "{label} ist jetzt gespawnt!",
@@ -263,19 +244,17 @@ const I18N = {
     size: { medium: "Mittel", large: "Groß" },
   },
   en: {
-    donate: "Donate", donateTitle: "Support this site", donateText: "Enjoying the site? Donations are voluntary and nothing is given in return. Thank you!", donateScan: "Scan the QR code with the PayPal app:", donateClose: "Close",
     memorial: "🏰 Memorial Dungeons",
     chat: "💬 Chat", chatName: "Your name", chatMsg: "Message…", chatSend: "Send", chatEmpty: "No messages yet.", chatClear: "Clear chat", chatConfirmClear: "Delete the whole chat for EVERYONE?", chatNeedName: "Please enter a name first.", chatDel: "Delete message", chatSlow: "Please wait a moment…",
-    pubTitle: "Entered by players – anyone can change it", adminTitle: "Admin timer – only changeable with guild login", adminBtnTitle: "Writes to the admin timer",
+    pubTitle: "Public timer – only changeable with guild login", loginNeeded: "Guild login required to enter times", adminTitle: "Admin timer – only changeable with guild login", adminBtnTitle: "Writes to the admin timer",
     locale: "en-GB", stats: "📊 Online now: {on} · Today: {today} · Yesterday: {yest}", statsTitle: "Visitors per day (each browser counts once a day, anonymous):", cancel: "Cancel",
-    tooOld: "Without guild login the time may be at most {h} h in the past.",
     announce: "📢 Announce", announceTitle: "Public announcement seen – starts the announce timer (spawn = announcement + respawn time)", spawnAt: "Spawn {t}", connecting: "● Connecting to database…", all: "All", sortBySpawn: "Sort by spawn",
     warn: "Warning", minBefore: "min. before", sound: "Sound", notifications: "🔔 Notifications",
     login: "🔑 Guild login", logout: "🔓 Guild (logout)", resetAll: "Reset all",
     thHp: "HP", thEle: "Element", thMap: "Map", thKill: "Killed at", thAnn: "Announced at", thLeftKill: "Left (death)", thLeftAnn: "Left (announce)", thAction: "Action",
     footer1: "PvE respawn: 3 h · PvP respawn: 2 h · Timers are shared live with everyone (Firebase).",
     footer2: "MVP stats: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Images: divine-pride.net, © Gravity",
-    noTimer: "No timer", spawned: "Spawned!", kill: "Killed", killOpenTitle: "Open – anyone can enter it",
+    noTimer: "No timer", spawned: "Spawned!", kill: "Killed",
     manualTitle: "Enter time of death manually", applyTitle: "Apply manual time", resetTitle: "Reset",
     enterTime: "Please enter a time.", clock: "Time: ",
     warnNotify: "{label} spawns in {min} min.!", spawnNotify: "{label} has spawned!",
@@ -288,19 +267,17 @@ const I18N = {
     size: { medium: "Medium", large: "Large" },
   },
   tr: {
-    donate: "Bağış", donateTitle: "Siteyi destekle", donateText: "Siteyi beğendin mi? Bağışlar gönüllüdür ve karşılığında bir şey verilmez. Teşekkürler!", donateScan: "QR kodunu PayPal uygulamasıyla tara:", donateClose: "Kapat",
     memorial: "🏰 Memorial Dungeons (İngilizce)",
     chat: "💬 Sohbet", chatName: "Adın", chatMsg: "Mesaj…", chatSend: "Gönder", chatEmpty: "Henüz mesaj yok.", chatClear: "Sohbeti temizle", chatConfirmClear: "Tüm sohbet HERKES için silinsin mi?", chatNeedName: "Lütfen önce bir ad gir.", chatDel: "Mesajı sil", chatSlow: "Lütfen biraz bekle…",
-    pubTitle: "Oyuncular tarafından girildi – herkes değiştirebilir", adminTitle: "Yönetici zamanlayıcısı – yalnızca lonca girişiyle değiştirilebilir", adminBtnTitle: "Yönetici zamanlayıcısına yazar",
+    pubTitle: "Genel zamanlayıcı – yalnızca lonca girişiyle değiştirilebilir", loginNeeded: "Kayıt yalnızca lonca girişiyle", adminTitle: "Yönetici zamanlayıcısı – yalnızca lonca girişiyle değiştirilebilir", adminBtnTitle: "Yönetici zamanlayıcısına yazar",
     locale: "tr-TR", stats: "📊 Şu an çevrimiçi: {on} · Bugün: {today} · Dün: {yest}", statsTitle: "Günlük ziyaretçi (her tarayıcı günde bir kez sayılır, anonim):", cancel: "İptal",
-    tooOld: "Lonca girişi olmadan saat en fazla {h} sa. geriye gidebilir.",
     announce: "📢 Duyuru", announceTitle: "Genel duyuru görüldü – duyuru zamanlayıcısını başlatır (doğuş = duyuru + yeniden doğma süresi)", spawnAt: "Doğuş {t}", connecting: "● Veritabanına bağlanılıyor…", all: "Tümü", sortBySpawn: "Doğuşa göre sırala",
     warn: "Uyarı", minBefore: "dk. önce", sound: "Ses", notifications: "🔔 Bildirimler",
     login: "🔑 Lonca girişi", logout: "🔓 Lonca (çıkış)", resetAll: "Tümünü sıfırla",
     thHp: "HP", thEle: "Element", thMap: "Harita", thKill: "Öldürülme", thAnn: "Duyuru", thLeftKill: "Kalan (ölüm)", thLeftAnn: "Kalan (duyuru)", thAction: "İşlem",
     footer1: "PvE yeniden doğma: 3 sa. · PvP yeniden doğma: 2 sa. · Zamanlayıcılar herkesle canlı paylaşılır (Firebase).",
     footer2: "MVP istatistikleri: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Görseller: divine-pride.net, © Gravity",
-    noTimer: "Zamanlayıcı yok", spawned: "Doğdu!", kill: "Öldürüldü", killOpenTitle: "Açık – herkes girebilir",
+    noTimer: "Zamanlayıcı yok", spawned: "Doğdu!", kill: "Öldürüldü",
     manualTitle: "Ölüm saatini elle gir", applyTitle: "Girilen saati uygula", resetTitle: "Sıfırla",
     enterTime: "Lütfen bir saat girin.", clock: "Saat: ",
     warnNotify: "{label} {min} dk. içinde doğuyor!", spawnNotify: "{label} şimdi doğdu!",
@@ -313,19 +290,17 @@ const I18N = {
     size: { medium: "Orta", large: "Büyük" },
   },
   fr: {
-    donate: "Faire un don", donateTitle: "Soutenir le site", donateText: "Le site te plaît ? Les dons sont volontaires et sans contrepartie. Merci !", donateScan: "Scanne le QR code avec l'application PayPal :", donateClose: "Fermer",
     memorial: "🏰 Memorial Dungeons (anglais)",
     chat: "💬 Chat", chatName: "Ton nom", chatMsg: "Message…", chatSend: "Envoyer", chatEmpty: "Pas encore de messages.", chatClear: "Vider le chat", chatConfirmClear: "Supprimer tout le chat pour TOUT LE MONDE ?", chatNeedName: "Saisis d'abord un nom.", chatDel: "Supprimer le message", chatSlow: "Patiente un instant…",
-    pubTitle: "Saisi par les joueurs – tout le monde peut le modifier", adminTitle: "Timer admin – modifiable uniquement avec connexion guilde", adminBtnTitle: "Enregistre dans le timer admin",
+    pubTitle: "Timer public – modifiable uniquement avec connexion guilde", loginNeeded: "Saisie uniquement avec connexion guilde", adminTitle: "Timer admin – modifiable uniquement avec connexion guilde", adminBtnTitle: "Enregistre dans le timer admin",
     locale: "fr-FR", stats: "📊 En ligne : {on} · Aujourd'hui : {today} · Hier : {yest}", statsTitle: "Visiteurs par jour (chaque navigateur compte une fois par jour, anonyme) :", cancel: "Annuler",
-    tooOld: "Sans connexion guilde, l'heure ne peut pas remonter à plus de {h} h.",
     announce: "📢 Annonce", announceTitle: "Annonce publique vue – lance le timer d'annonce (apparition = annonce + temps de réapparition)", spawnAt: "Apparition {t}", connecting: "● Connexion à la base de données…", all: "Tous", sortBySpawn: "Trier par apparition",
     warn: "Alerte", minBefore: "min. avant", sound: "Son", notifications: "🔔 Notifications",
     login: "🔑 Connexion guilde", logout: "🔓 Guilde (déconnexion)", resetAll: "Tout réinitialiser",
     thHp: "PV", thEle: "Élément", thMap: "Carte", thKill: "Tué à", thAnn: "Annoncé à", thLeftKill: "Restant (mort)", thLeftAnn: "Restant (annonce)", thAction: "Action",
     footer1: "Réapparition PvE : 3 h · Réapparition PvP : 2 h · Les timers sont partagés en direct avec tout le monde (Firebase).",
     footer2: "Stats MVP : midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Images : divine-pride.net, © Gravity",
-    noTimer: "Aucun timer", spawned: "Apparu !", kill: "Tué", killOpenTitle: "Ouvert – tout le monde peut le saisir",
+    noTimer: "Aucun timer", spawned: "Apparu !", kill: "Tué",
     manualTitle: "Saisir l'heure de mort manuellement", applyTitle: "Appliquer l'heure saisie", resetTitle: "Réinitialiser",
     enterTime: "Veuillez saisir une heure.", clock: "Heure : ",
     warnNotify: "{label} apparaît dans {min} min. !", spawnNotify: "{label} est apparu !",
@@ -338,19 +313,17 @@ const I18N = {
     size: { medium: "Moyen", large: "Grand" },
   },
   it: {
-    donate: "Dona", donateTitle: "Sostieni il sito", donateText: "Ti piace il sito? Le donazioni sono volontarie e senza nulla in cambio. Grazie!", donateScan: "Scansiona il codice QR con l'app PayPal:", donateClose: "Chiudi",
     memorial: "🏰 Memorial Dungeons (inglese)",
     chat: "💬 Chat", chatName: "Il tuo nome", chatMsg: "Messaggio…", chatSend: "Invia", chatEmpty: "Ancora nessun messaggio.", chatClear: "Svuota chat", chatConfirmClear: "Eliminare tutta la chat per TUTTI?", chatNeedName: "Inserisci prima un nome.", chatDel: "Elimina messaggio", chatSlow: "Attendi un attimo…",
-    pubTitle: "Inserito dai giocatori – chiunque può modificarlo", adminTitle: "Timer admin – modificabile solo con login gilda", adminBtnTitle: "Scrive nel timer admin",
+    pubTitle: "Timer pubblico – modificabile solo con login gilda", loginNeeded: "Inserimento solo con login gilda", adminTitle: "Timer admin – modificabile solo con login gilda", adminBtnTitle: "Scrive nel timer admin",
     locale: "it-IT", stats: "📊 Online ora: {on} · Oggi: {today} · Ieri: {yest}", statsTitle: "Visitatori al giorno (ogni browser conta una volta al giorno, anonimo):", cancel: "Annulla",
-    tooOld: "Senza login gilda l'orario può essere al massimo {h} ore fa.",
     announce: "📢 Annuncio", announceTitle: "Annuncio pubblico visto – avvia il timer dell'annuncio (spawn = annuncio + tempo di respawn)", spawnAt: "Spawn {t}", connecting: "● Connessione al database…", all: "Tutti", sortBySpawn: "Ordina per spawn",
     warn: "Avviso", minBefore: "min. prima", sound: "Suono", notifications: "🔔 Notifiche",
     login: "🔑 Login gilda", logout: "🔓 Gilda (logout)", resetAll: "Azzera tutto",
     thHp: "HP", thEle: "Elemento", thMap: "Mappa", thKill: "Ucciso alle", thAnn: "Annunciato alle", thLeftKill: "Rimanente (morte)", thLeftAnn: "Rimanente (annuncio)", thAction: "Azione",
     footer1: "Respawn PvE: 3 ore · Respawn PvP: 2 ore · I timer sono condivisi in tempo reale con tutti (Firebase).",
     footer2: "Statistiche MVP: midgardhub.com / rozerodb.com (Ragnarok Zero Global) · Immagini: divine-pride.net, © Gravity",
-    noTimer: "Nessun timer", spawned: "Spawnato!", kill: "Ucciso", killOpenTitle: "Aperto – chiunque può inserirlo",
+    noTimer: "Nessun timer", spawned: "Spawnato!", kill: "Ucciso",
     manualTitle: "Inserisci manualmente l'ora della morte", applyTitle: "Applica l'ora inserita", resetTitle: "Azzera",
     enterTime: "Inserisci un orario.", clock: "Ora: ",
     warnNotify: "{label} spawna tra {min} min.!", spawnNotify: "{label} è appena spawnato!",
@@ -371,7 +344,7 @@ const STORE = "roZeroMvpTimer_v1";
 const entries = [];
 MVPS.forEach(m => ["pve", "pvp"].forEach(type => entries.push({ ...m, mobId: m.id, id: `${m.id}_${type}`, oldId: `${m.name}|${type}`, type })));
 
-let state = {};       // geteilt über Firebase, jeder darf schreiben: id -> { kill: ms (Tod), ann: ms (Ansage) }
+let state = {};       // geteilt über Firebase, hier schreibt der Ansage-Wächter (mvp_watcher.py, mit Gilden-Login): id -> { kill: ms (Tod), ann: ms (Ansage) }
 let adminState = {};  // geteilt über Firebase, nur Gilden-Login darf schreiben: id -> { kill, ann }
 let notified = JSON.parse(localStorage.getItem(STORE + "_notified") || "{}"); // lokal: id -> { spawn, warned, spawned }
 let serverOffset = 0; // Korrektur, falls die PC-Uhr falsch geht
@@ -416,13 +389,12 @@ function notify(text) {
   if ("Notification" in window && Notification.permission === "granted") new Notification("MVP Timer", { body: text });
 }
 
-// Mit Gilden-Login wird in den Admin-Timer geschrieben, sonst in den öffentlichen
+// Eintragen geht nur mit Gilden-Login (die Sperre selbst steht in database.rules.json)
 function setKill(id, when) {
-  const data = loggedIn ? { kill: Math.round(when) } : { kill: Math.round(when), src: null };
-  update(ref(db, (loggedIn ? "admin/" : "timers/") + id), data).catch(fail);
+  update(ref(db, "admin/" + id), { kill: Math.round(when) }).catch(fail);
 }
 function setAnn(id, when) {
-  update(ref(db, (loggedIn ? "admin/" : "timers/") + id), { ann: Math.round(when) }).catch(fail);
+  update(ref(db, "admin/" + id), { ann: Math.round(when) }).catch(fail);
 }
 
 // Vier Timer pro MVP: öffentlich (pk/pa) und Admin (ak/aa), jeweils Tod und Ansage. Spawn = Zeit + Respawn.
@@ -475,7 +447,7 @@ function render() {
     const cdTxt = x => cdHtml(x.spawn, t, "—");
     const cdk = lines(tm.pk, tm.ak, cdTxt, `<span class="countdown idle">${tm.spawn === null ? T("noTimer") : "—"}</span>`);
     const cda = lines(tm.pa, tm.aa, cdTxt, `<span class="countdown idle">—</span>`);
-    const btnTitle = loggedIn ? T("adminBtnTitle") : T("pubTitle"), crown = loggedIn ? "👑 " : "";
+    const btnTitle = T("adminBtnTitle");
     const html = `
       <td class="c-mvp"><div class="mvp"><div class="sprite-box"><img class="sprite" src="sprites/${e.mobId}.png" alt="${e.name}"></div><div><div class="name">${e.name}</div><div class="small">Lv ${e.lvl ?? "?"} · ${L.race[e.race]} · ${L.size[e.size]}</div></div></div></td>
       <td class="hp" data-label="${T("thHp")}">${e.hp == null ? "?" : e.hp.toLocaleString(L.locale)}</td>
@@ -485,12 +457,12 @@ function render() {
       <td class="c-ann" data-label="${T("thAnn")}">${lines(tm.pa, tm.aa, timeTxt, "—")}</td>
       <td class="cdk" data-label="${T("thLeftKill")}"></td>
       <td class="cda" data-label="${T("thLeftAnn")}"></td>
-      <td class="actions">
-        <button class="kill" data-act="kill" title="${btnTitle}">${crown}${T("kill")}</button>
-        ${loggedIn ? `<button class="announce" data-act="announce" title="${T("announceTitle")} · ${btnTitle}">${crown}${T("announce")}</button>` : ""}
+      <td class="${loggedIn ? "actions" : "c-lock"}">
+        ${loggedIn ? `<button class="kill" data-act="kill" title="${btnTitle}">👑 ${T("kill")}</button>
+        <button class="announce" data-act="announce" title="${T("announceTitle")} · ${btnTitle}">👑 ${T("announce")}</button>
         <input type="time" step="60" title="${T("manualTitle")} · ${btnTitle}">
         <button data-act="set" title="${T("applyTitle")}">✓</button>
-        ${loggedIn ? `<button data-act="clear" title="${T("resetTitle")}">✕</button>` : ""}
+        <button data-act="clear" title="${T("resetTitle")}">✕</button>` : `<span class="small">🔒 ${T("loginNeeded")}</span>`}
       </td>`;
     let c = rowCache.get(e.id);
     const typing = c && c.tr.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
@@ -527,7 +499,6 @@ function buildRow(e, html) {
     const [h, m] = v.split(":").map(Number);
     const d = new Date(); d.setHours(h, m, 0, 0);
     if (d.getTime() > now()) d.setDate(d.getDate() - 1); // Zeit in der Zukunft = gestern
-    if (!loggedIn && d.getTime() < now() - PUBLIC_MAX_AGE) return alert(T("tooOld", { h: PUBLIC_MAX_AGE / 3600e3 }));
     delete pendingTimes[e.id];
     setKill(e.id, d.getTime());
   };
@@ -602,9 +573,6 @@ function applyLang() {
   tick();
 }
 $("#lang").value = settings.lang;
-$("#donateBtn").onclick = () => $("#donateDlg").showModal();
-$("#donateClose").onclick = () => $("#donateDlg").close();
-$("#donateDlg").onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
 $("#lang").onchange = e => { settings.lang = e.target.value; save(); applyLang(); };
 
 // Gilden-Login

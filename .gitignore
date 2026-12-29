@@ -1,2 +1,7 @@
 sniffer_test.py
 sniffer_log.txt
+mvp_watcher_log.txt
+__pycache__/
+unerkannt/
+mvp_watcher_monitore.json
+mvp_watcher_login.json

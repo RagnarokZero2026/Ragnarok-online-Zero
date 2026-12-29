@@ -60,7 +60,6 @@ const EN_TEXT = {
   "Amp-Abklingzeit sinkt um die Summe der Level von Music Lessons und Dance Lessons": "Amp cooldown is reduced by the combined levels of Music Lessons and Dance Lessons",
   "Amp-Abklingzeit sinkt um das 3-Fache der Summe von Music Lessons und Dance Lessons": "Amp cooldown is reduced by 3 times the combined levels of Music Lessons and Dance Lessons",
   "Amp-Abklingzeit −60 Sek.": "Amp cooldown −60 sec.",
-  "Spenden": "Donate", "Seite unterstützen": "Support this site", "Dir gefällt die Seite? Eine Spende ist freiwillig und ohne Gegenleistung. Danke!": "Enjoying the site? Donations are voluntary and nothing is given in return. Thank you!", "QR-Code mit der PayPal-App scannen:": "Scan the QR code with the PayPal app:", "Schließen": "Close",
   "Quellen:": "Sources:", ", eigene Screenshots · Bilder: divine-pride.net, © Gravity": ", own screenshots · Images: divine-pride.net, © Gravity",
   "Stand: 29.12.2026 · Fan-Seite, nicht mit Gravity verbunden": "As of Dec 29, 2026 · Fan site, not affiliated with Gravity",
 };
