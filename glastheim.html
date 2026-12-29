@@ -59,22 +59,51 @@
   @media (max-width: 800px) { .pages { padding: 0 6px; gap: 0; overflow-x: auto; scrollbar-width: none; } .pages a { padding: 8px 7px; font-size: 14px; } header, nav { padding: 12px; } main { padding: 0 12px 30px; } h1 { font-size: 18px; } }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   .note { margin: 10px 0; padding: 10px 14px; border: 1px solid #6b5520; background: #2c2718; border-radius: 8px; }
-  select { font: inherit; background: #2f3546; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
-  .mon .top { display: flex; gap: 12px; }
-  .mon .top > img { width: 84px; height: 96px; object-fit: contain; flex-shrink: 0; background: #1a1d26; border-radius: 6px; padding: 4px; }
-  .mon dl { display: grid; grid-template-columns: auto 1fr; gap: 1px 12px; margin: 4px 0 0; font-size: 14px; }
-  .mon dt { color: var(--muted); } .mon dd { margin: 0; } .mon dd.hp { font-weight: 700; color: var(--soon); }
-  .drops { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14px; }
-  .card > .drops { padding: 0; }
-  .drops li { display: flex; align-items: center; gap: 6px; padding: 2px 0; border-bottom: 1px solid var(--border); }
+  select { font: inherit; background: #2f3546; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; max-width: 100%; }
+  nav a { padding: 4px 2px; border-bottom: 2px solid transparent; }
+  nav a[aria-current] { color: var(--ready); font-weight: 600; border-color: var(--ready); }
+  section > h2 { margin-top: 20px; }
+  /* Liste: eine Zeile je Eintrag, Details klappen auf */
+  .cols, .row > summary { display: grid; gap: 12px; align-items: center; padding: 6px 12px; }
+  .mon .cols, .mon summary { grid-template-columns: 44px minmax(150px, 1.6fr) 50px 110px 110px minmax(130px, 1fr) minmax(130px, 1.2fr) 14px; }
+  .eq .cols, .eq summary { grid-template-columns: 32px minmax(170px, 1.3fr) 76px 40px minmax(170px, 1.8fr) minmax(130px, 1fr) 14px; }
+  .mp .cols, .mp summary { grid-template-columns: minmax(150px, 1fr) 80px 90px minmax(170px, 2.5fr) 14px; }
+  .cols { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .row { margin: 0 0 4px; background: var(--row); border-radius: 8px; }
+  .row > summary { list-style: none; font-size: 14px; min-height: 48px; border-radius: 8px; }
+  .row > summary::-webkit-details-marker { display: none; }
+  .row > summary::after { content: "›"; color: var(--muted); font-size: 20px; line-height: 1; transition: transform .15s; }
+  .row[open] > summary::after { transform: rotate(90deg); }
+  .row > summary:hover { background: #2c3140; }
+  .row[open] > summary { border-radius: 8px 8px 0 0; background: #2c3140; }
+  .row > summary > * { min-width: 0; }
+  .mon summary > img { width: 44px; height: 40px; object-fit: contain; } .eq summary > img { width: 28px; height: 28px; object-fit: contain; }
+  .name b { font-weight: 600; } .name .sub { display: block; font-size: 12px; color: var(--muted); }
+  .hp { font-weight: 700; color: var(--soon); } .kr { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .cut { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+  .el::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--c, #9aa0b1); }
+  .body { padding: 12px 16px 16px; display: grid; gap: 16px 28px; grid-template-columns: minmax(230px, 1fr) minmax(0, 2fr); }
+  .body .label { margin-top: 0; } .body .label + * { margin-top: 0; }
+  .body dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 12px; font-size: 14px; }
+  .body dt { color: var(--muted); } .body dd { margin: 0; }
+  .body ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .body .drops { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 0 20px; }
+  .drops li { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid var(--border); }
   .drops img { width: 24px; height: 24px; object-fit: contain; }
   .drops .rate { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
-  .drops .g { color: #8fd0ff; } .drops .k { color: #e3b8ff; }
-  .gear { display: flex; gap: 12px; } .gear > img { width: 36px; height: 36px; object-fit: contain; flex-shrink: 0; }
-  .gear ul { margin: 4px 0; padding-left: 18px; font-size: 14px; } .gear > div { min-width: 0; }
-  .from { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); font-size: 13px; }
-  .maplink { font: inherit; padding: 0; background: none; border: 0; color: var(--ready); text-align: left; } .maplink:hover { background: none; text-decoration: underline; }
+  .link { font: inherit; padding: 0; background: none; border: 0; color: var(--ready); text-align: left; } .link:hover { background: none; text-decoration: underline; }
+  .link.k { color: #e3b8ff; }
+  .mobchips { display: flex; flex-wrap: wrap; gap: 6px; } .mobchips button { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; padding: 4px 10px; } .mobchips img { width: 28px; height: 28px; object-fit: contain; }
+  .one { grid-template-columns: 1fr; }
+  .only-s, .name .only-s { display: none; }
+  @media (max-width: 800px) {
+    .cols { display: none !important; } .only-s { display: inline; } .name .only-s { display: block; }
+    .row > summary { gap: 10px; padding: 6px 10px; }
+    .mon summary { grid-template-columns: 40px 1fr auto 12px; } .mon .lvl, .mon .elc, .mon .weak, .mon .where { display: none; }
+    .eq summary { grid-template-columns: 28px 1fr auto 12px; } .eq .lvl, .eq .cut { display: none; }
+    .mp summary { grid-template-columns: 1fr auto 12px; } .mp .cnt, .mp .cut { display: none; }
+    .body { grid-template-columns: 1fr; padding: 12px; }
+  }
 </style>
 <script src="donate.js" defer></script>
 </head>
@@ -83,26 +112,33 @@
 <header><h1>🏚️ RO Zero – Glast Heim</h1></header>
 <nav aria-label="Bereiche"><a href="#monster">Monster &amp; Drops</a><a href="#spezial">Spezial-Ausrüstung</a><a href="#items">Waffen, Rüstung &amp; Karten</a><a href="#maps">Maps</a></nav>
 <main>
-  <h2 id="monster">Monster &amp; Drops</h2>
-  <p class="note"><b>Hinweis:</b> Die Datenbank ist eventuell nicht aktuell. Vor allem die HP der Monster können im Spiel anders sein. Wo bekannt, steht zusätzlich der Wert vom Korea-Server dabei („HP Korea“).</p>
-  <p class="small">Drop-Chancen und Spawns können ebenfalls abweichen. „?“ heißt: Chance unbekannt.</p>
-  <div class="tools"><input type="search" id="mq" placeholder="Monster oder Drop suchen, z. B. Elunium" aria-label="Monster oder Drop suchen">
-    <select id="mm" aria-label="Map"></select><select id="ms" aria-label="Sortierung"><option value="lv">Nach Level</option><option value="hp">Nach HP</option><option value="x">Nach Base-EXP</option><option value="n">Nach Name</option></select></div>
-  <p class="small" id="mc" aria-live="polite"></p>
-  <div class="grid" id="ml"></div>
-
-  <h2 id="spezial">Spezial-Ausrüstung</h2>
-  <p class="small">Die besonderen Teile aus den vier „Fever Dungeons“. Werte und Fundorte laut Korea-Server, auf Global können sie anders sein. „ASPD −10&nbsp;%“ heißt: 10&nbsp;% weniger Wartezeit nach jedem Angriff, ihr schlagt also schneller zu.</p>
-  <div class="grid" id="sp"></div>
-
-  <h2 id="items">Waffen, Rüstung &amp; Karten</h2>
-  <div class="tools"><input type="search" id="gq" placeholder="Teil, Wert oder Monster suchen, z. B. MATK" aria-label="Ausrüstung suchen"><span class="chips" id="gt"></span></div>
-  <p class="small" id="gc" aria-live="polite"></p>
-  <div class="grid" id="gl"></div>
-
-  <h2 id="maps">Maps</h2>
-  <p class="small">Klick auf eine Map zeigt ihre Monster. Nach 500 getöteten Carat (Castle 1F) erscheint Ogretooth, nach 500 Wanderer (Castle 2F) Executioner, nach 500 Marionette (Inside Glast Heim) Mysteltainn (Korea-Server).</p>
-  <div class="scroll"><table id="mt"></table></div>
+  <p class="note"><b>Hinweis:</b> HP, Drop-Chancen und Spawns können im Spiel anders sein. „KR“ ist der ältere Wert vom Korea-Server, „?“ heißt unbekannt.</p>
+  <section id="s-monster" class="mon">
+    <div class="tools"><input type="search" id="mq" placeholder="Monster oder Drop suchen, z. B. Elunium" aria-label="Monster oder Drop suchen">
+      <select id="mm" aria-label="Map"></select><select id="mv" aria-label="Monsterart"><option value="">Alle Monster</option><option value="n">Nur normale</option><option value="v">Nur verstärkte</option><option value="m">Nur MVP</option></select>
+      <select id="ms" aria-label="Sortierung"><option value="lv">Nach Level</option><option value="hp">Nach HP</option><option value="x">Nach Base-EXP</option><option value="n">Nach Name</option></select></div>
+    <p class="small" id="mc" aria-live="polite"></p>
+    <div class="cols"><span></span><span>Monster</span><span class="num">Level</span><span class="num">HP</span><span>Element</span><span>Schwäche</span><span>Häufigster Fundort</span></div>
+    <div id="ml"></div>
+  </section>
+  <section id="s-spezial" class="eq" hidden>
+    <p class="small">Die besonderen Teile aus den vier „Fever Dungeons“. Werte und Fundorte laut Korea-Server, auf Global können sie anders sein. „ASPD −10&nbsp;%“ heißt: 10&nbsp;% weniger Wartezeit nach jedem Angriff, ihr schlagt also schneller zu.</p>
+    <div class="tools"><select id="sc" aria-label="Klasse"></select></div>
+    <p class="small" id="spc" aria-live="polite"></p>
+    <div class="cols"><span></span><span>Teil</span><span class="num">ATK / DEF</span><span class="num">Level</span><span>Effekt</span><span>Fundort</span></div>
+    <div id="sp"></div>
+  </section>
+  <section id="s-items" class="eq" hidden>
+    <div class="tools"><input type="search" id="gq" placeholder="Teil, Wert oder Monster suchen, z. B. MATK" aria-label="Ausrüstung suchen"><span class="chips" id="gt"></span><select id="ga" aria-label="Art"></select></div>
+    <p class="small" id="gc" aria-live="polite"></p>
+    <div class="cols"><span></span><span>Teil</span><span class="num">ATK / DEF</span><span class="num">Level</span><span>Effekt</span><span>Drop von</span></div>
+    <div id="gl"></div>
+  </section>
+  <section id="s-maps" class="mp" hidden>
+    <p class="small">Nach 500 getöteten Carat (Castle 1F) erscheint Ogretooth, nach 500 Wanderer (Castle 2F) Executioner, nach 500 Marionette (Inside Glast Heim) Mysteltainn (Korea-Server).</p>
+    <div class="cols"><span>Map</span><span>Level</span><span>Monster</span><span>Am häufigsten</span></div>
+    <div id="mt"></div>
+  </section>
 </main>
 <footer>Quellen: <a href="https://zerocompass.net/en/maps/">zerocompass.net</a>, <a href="https://ragnadex.com/">ragnadex.com</a>, rAthena, <a href="https://old.criatura-academy.com/updates/glastheim/">criatura-academy.com</a>, <a href="https://roz.gnjoy.com/news/update/View.asp?BBSMode=10014&amp;seq=14&amp;curpage=1">RO Zero Korea</a> · Bilder: divine-pride.net, © Gravity<br>Stand: 28.12.2026 · Fan-Seite, nicht mit Gravity verbunden</footer>
 <script src="glastheim-data.js"></script>
@@ -114,23 +150,30 @@ const pct = r => r == null ? "?" : r.toLocaleString("de-DE", { maximumFractionDi
 const KR = { 1163: [21981, 115], 1263: [12100, 97], 20367: [147264, 120] };
 const mapName = Object.fromEntries(GH.MP.map(m => [m[0], m[1]]));
 const icon = id => id ? `<img src="glastheim/i${id}.png" alt="" loading="lazy">` : "";
+const mob = m => `<img src="glastheim/m${m.id}.png" alt="" loading="lazy">`;
+const times = n => n ? ` (${n}×)` : "";
+const EL = { Neutral: "#c9cdd8", Wasser: "#4aa3ff", Erde: "#b98a4e", Feuer: "#ff6b4a", Wind: "#5fd38a", Gift: "#b06be0", Heilig: "#ffe58a", Schatten: "#7a6ba8", Geist: "#9fd8e8", Untot: "#8a9a5b" };
+const row = (sum, body) => `<details class="row"><summary>${sum}</summary>${body}</details>`;
 
 // Monster
-GH.M.forEach(m => { m.t = [m.n, m.el, m.r, ...m.d.map(d => d[0])].join(" ").toLowerCase(); });
-const times = n => n ? ` (${n}×)` : "";
+const strong = m => m.id >= 2600 && m.id < 2900; // Elusive, Furious, Solid, Ringleader
+GH.M.forEach(m => { m.t = [m.n, m.el, m.r, ...m.d.map(d => d[0])].join(" ").toLowerCase(); m.m.sort((a, b) => b[1] - a[1]); });
 $("#mm").innerHTML = `<option value="">Alle Maps</option>` + GH.MP.filter(p => GH.M.some(m => m.m.some(x => x[0] === p[0]))).map(p => `<option value="${p[0]}">${p[1]}</option>`).join("");
-const monCard = m => `<article class="card mon"><div class="top"><img src="glastheim/m${m.id}.png" alt="" loading="lazy"><div>
-  <div class="head"><h3>${m.mvp ? "👑 " : ""}${m.n}</h3>${m.mvp ? '<span class="new">MVP</span>' : ""}<span class="lv">Lv. ${m.lv}</span></div>
-  <dl><dt>HP</dt><dd class="hp">${de(m.hp)}</dd>${KR[m.id] ? `<dt>HP Korea</dt><dd class="hp">${de(KR[m.id][0])} (Lv. ${KR[m.id][1]}, evtl. veraltet)</dd>` : ""}<dt>Element</dt><dd>${m.el}</dd><dt>Schwäche</dt><dd>${m.w}</dd><dt>DEF / MDEF</dt><dd>${de(m.df)} / ${de(m.md)}</dd><dt>Base / Job-EXP</dt><dd>${de(m.x)} / ${de(m.j)}</dd><dt>Typ</dt><dd>${m.r}</dd></dl></div></div>
-  ${m.m.length ? `<div class="label">Fundort</div><div class="small">${m.m.map(x => `${mapName[x[0]]}${times(x[1])}`).join(", ")}</div>` : ""}
-  <div class="label">Drops</div><ul class="drops">${m.d.map(d => `<li>${icon(d[3])}<span class="${d[2] === "k" ? "k" : d[2] === "w" || d[2] === "a" ? "g" : ""}">${d[0]}</span><span class="rate">${pct(d[1])}</span></li>`).join("")}</ul></article>`;
+const dropName = d => GH.G.some(g => g.p === d[3]) ? `<button class="link ${d[2]}" data-item="${d[3]}">${d[0]}</button>` : `<span>${d[0]}</span>`;
+const monRow = m => row(`${mob(m)}<span class="name"><b>${m.mvp ? "👑 " : ""}${m.n}</b><span class="sub only-s">Lv. ${m.lv} · ${m.el} · Schwäche: ${m.w}</span></span>
+  <span class="num lvl">${m.lv}</span><span class="num hp"><span class="only-s">HP </span>${de(m.hp)}${KR[m.id] ? `<span class="kr">KR ${de(KR[m.id][0])}</span>` : ""}</span>
+  <span class="elc"><span class="el" style="--c:${EL[m.el.split(" ")[0]]}">${m.el}</span></span><span class="weak">${m.w}</span><span class="cut where">${m.m.length ? mapName[m.m[0][0]] + times(m.m[0][1]) : "?"}</span>`,
+  `<div class="body"><div><div class="label">Werte</div><dl>${KR[m.id] ? `<dt>HP Korea</dt><dd>${de(KR[m.id][0])} (Lv. ${KR[m.id][1]}, evtl. veraltet)</dd>` : ""}<dt>DEF / MDEF</dt><dd>${de(m.df)} / ${de(m.md)}</dd><dt>Base-EXP</dt><dd>${de(m.x)}</dd><dt>Job-EXP</dt><dd>${de(m.j)}</dd><dt>Typ</dt><dd>${m.r}</dd></dl>
+  ${m.m.length ? `<div class="label">Fundorte</div><div class="small">${m.m.map(x => `<button class="link" data-map="${x[0]}">${mapName[x[0]]}</button>${times(x[1])}`).join(", ")}</div>` : ""}</div>
+  <div><div class="label">Drops</div><ul class="drops">${m.d.map(d => `<li>${icon(d[3])}${dropName(d)}<span class="rate">${pct(d[1])}</span></li>`).join("")}</ul></div></div>`);
 function showMons() {
-  const q = $("#mq").value.trim().toLowerCase(), mp = $("#mm").value, s = $("#ms").value;
-  const l = GH.M.filter(m => m.t.includes(q) && (!mp || m.m.some(x => x[0] === mp))).sort((a, b) => s === "n" ? a.n.localeCompare(b.n) : s === "lv" ? a.lv - b.lv || a.hp - b.hp : b[s] - a[s]);
-  $("#mc").textContent = l.length ? `${l.length} Monster` : "Nichts gefunden. Anderen Suchbegriff oder „Alle Maps“ wählen.";
-  $("#ml").innerHTML = l.map(monCard).join("");
+  const q = $("#mq").value.trim().toLowerCase(), mp = $("#mm").value, s = $("#ms").value, v = $("#mv").value;
+  const l = GH.M.filter(m => m.t.includes(q) && (!mp || m.m.some(x => x[0] === mp)) && (!v || (v === "m" ? m.mvp : v === "v" ? strong(m) : !strong(m) && !m.mvp)))
+    .sort((a, b) => s === "n" ? a.n.localeCompare(b.n) : s === "lv" ? a.lv - b.lv || a.hp - b.hp : b[s] - a[s]);
+  $("#mc").textContent = l.length ? `${l.length} Monster · Zeile anklicken für Drops, EXP und Fundorte` : "Nichts gefunden. Anderen Suchbegriff oder „Alle Maps“ und „Alle Monster“ wählen.";
+  $("#ml").innerHTML = l.map(monRow).join("");
 }
-$("#mq").oninput = $("#mm").onchange = $("#ms").onchange = showMons;
+$("#mq").oninput = $("#mm").onchange = $("#ms").onchange = $("#mv").onchange = showMons;
 
 // Spezial-Ausrüstung: [Bild, Name, Art, Werte, Effekte, Fundort]
 const SP = [
@@ -154,7 +197,18 @@ const SP = [
   [13314, "Huuma Fluttering Snow", "Huuma-Shuriken · Ninja", "ATK 180 · Lv. 100 · 2 Slots", ["Unzerstörbar, MATK +260, MATK +5 %", "Ab +7: Spear of Ice: Schaden +35 %", "Ab +9: Ice Meteor: Schaden +40 %"], "Contaminated Gargoyle, Cave 1F"],
   [13076, "Raksasa Dagger", "Dolch · Ninja", "ATK 140 · Lv. 100 · 2 Slots", ["ATK +2 %", "Ab +7: Kunai Splash: Schaden +10 %", "Ab +9: Kunai Splash: Schaden weitere +10 %"], "Prison Breaker, Prison 2F"],
 ];
-$("#sp").innerHTML = SP.map(s => `<article class="card gear">${icon(s[0])}<div><h3>${s[1]}</h3><div class="small">${s[2]}</div><div class="small">${s[3]}</div><ul>${s[4].map(e => `<li>${e.replace(/ %/g, "\u00a0%")}</li>`).join("")}</ul><div class="from"><b>Fundort:</b> ${s[5]}</div></div></article>`).join("");
+const CL = [["Swordsman, Knight, Crusader", /Swordsman|Crusader/], ["Mage, Wizard, Sage", /Mage|Sage/], ["Acolyte, Priest, Monk", /Acolyte|Priest/], ["Thief, Assassin, Rogue", /Assassin/], ["Ninja", /Ninja/], ["Andere Klassen", /^$/]];
+$("#sc").innerHTML = `<option value="">Alle Klassen</option>` + CL.map((c, i) => `<option value="${i}">${c[0]}</option>`).join("");
+const nb = e => e.replace(/ %/g, "\u00a0%");
+function showSpecial() {
+  const c = $("#sc").value;
+  const l = SP.filter(s => { const k = s[2].split(" · ")[1]; return c === "" || k.startsWith("alle") || CL[c][1].test(k); });
+  $("#spc").textContent = `${l.length} Teile · Zeile anklicken für alle Effekte`;
+  $("#sp").innerHTML = l.map(s => { const w = s[3].match(/(ATK|DEF) \d+/), lv = s[3].match(/Lv\. (\d+)/);
+    return row(`${icon(s[0])}<span class="name"><b>${s[1]}</b><span class="sub">${s[2]}</span></span><span class="num">${w ? w[0] : "–"}</span><span class="num lvl">${lv ? lv[1] : "–"}</span><span class="cut">${nb(s[4][0])}</span><span class="cut">${s[5]}</span>`,
+      `<div class="body"><div><div class="label">Werte</div><div class="small">${s[3]}</div><br><div class="label">Fundort</div><div class="small">${s[5]}</div></div><div><div class="label">Effekte</div><ul>${s[4].map(e => `<li>${nb(e)}</li>`).join("")}</ul></div></div>`); }).join("");
+}
+$("#sc").onchange = showSpecial;
 
 // Übrige Waffen, Rüstungen, Karten
 const NOTE = { un: "Werte aus rAthena, für Zero nicht geprüft", hi: "Werte für Zero noch unbekannt" };
@@ -162,22 +216,49 @@ GH.G.sort((a, b) => a.c.localeCompare(b.c) || a.n.localeCompare(b.n));
 GH.G.forEach(g => { g.txt = [g.n, g.c, ...g.e, ...g.d.map(d => d[0])].join(" ").toLowerCase(); });
 let kind = "w";
 $("#gt").innerHTML = [["w", "Waffen"], ["a", "Rüstung"], ["k", "Karten"], ["", "Alle"]].map(([v, n]) => `<button data-k="${v}">${n}</button>`).join("");
-function showGear() {
-  const q = $("#gq").value.trim().toLowerCase();
-  document.querySelectorAll("#gt button").forEach(b => { const on = b.dataset.k === kind; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); });
-  const l = GH.G.filter(g => (!kind || g.t === kind) && g.txt.includes(q));
-  $("#gc").textContent = l.length ? `${l.length} Teile` : "Nichts gefunden. Anderen Suchbegriff oder „Alle“ wählen.";
-  $("#gl").innerHTML = l.map(g => { const b = g.b; return `<article class="card gear">${icon(g.p)}<div><h3>${g.n}</h3><div class="small">${[g.c, b[0] && "ATK " + b[0], b[1] && "DEF " + b[1], g.t !== "k" && b[2] && "Gewicht " + b[2], g.t !== "k" && b[3] && "Lv. " + b[3]].filter(Boolean).join(" · ")}</div>
-    ${g.e.length ? `<ul>${g.e.map(e => `<li>${e}</li>`).join("")}</ul>` : ""}${NOTE[g.s] ? `<div class="small">${NOTE[g.s]}</div>` : ""}<div class="from"><b>Drop von:</b> ${g.d.map(d => `${d[0]} (${pct(d[1])})`).join(", ")}</div></div></article>`; }).join("");
+function setKind(k) {
+  kind = k;
+  const c = [...new Set(GH.G.filter(g => !k || g.t === k).map(g => g.c))];
+  $("#ga").innerHTML = `<option value="">Alle Arten</option>` + c.map(x => `<option>${x}</option>`).join(""); $("#ga").hidden = c.length < 2;
 }
-$("#gq").oninput = showGear;
-$("#gt").onclick = e => { const b = e.target.closest("button"); if (b) { kind = b.dataset.k; showGear(); } };
+function showGear(id) {
+  const q = $("#gq").value.trim().toLowerCase(), a = $("#ga").value;
+  document.querySelectorAll("#gt button").forEach(b => { const on = b.dataset.k === kind; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); });
+  const l = GH.G.filter(g => id ? g.p === id : (!kind || g.t === kind) && (!a || g.c === a) && g.txt.includes(q));
+  $("#gc").textContent = l.length ? `${l.length} ${l.length === 1 ? "Teil" : "Teile"} · Zeile anklicken für alle Effekte und Drop-Chancen` : "Nichts gefunden. Anderen Suchbegriff oder „Alle“ wählen.";
+  $("#gl").innerHTML = l.map(g => { const b = g.b, card = g.t === "k";
+    return row(`${icon(g.p) || "<span></span>"}<span class="name"><b>${g.n}</b><span class="sub">${g.c}</span></span><span class="num">${b[0] ? "ATK " + b[0] : b[1] ? "DEF " + b[1] : "–"}</span><span class="num lvl">${!card && b[3] || "–"}</span><span class="cut">${g.e[0] || (NOTE[g.s] ? "unbekannt" : "–")}</span><span class="cut">${g.d.map(d => d[0]).join(", ")}</span>`,
+      `<div class="body"><div><div class="label">Werte</div><div class="small">${[b[0] && "ATK " + b[0], b[1] && "DEF " + b[1], !card && b[2] && "Gewicht " + b[2], !card && b[3] && "Lv. " + b[3]].filter(Boolean).join(" · ") || g.c}</div><br><div class="label">Drop von</div><div class="small">${g.d.map(d => `<button class="link" data-mon="${d[0]}">${d[0]}</button> (${pct(d[1])})`).join("<br>")}</div></div>
+      <div><div class="label">Effekte</div>${g.e.length ? `<ul>${g.e.map(e => `<li>${e}</li>`).join("")}</ul>` : `<div class="small">Keine bekannt</div>`}${NOTE[g.s] ? `<p class="small">${NOTE[g.s]}</p>` : ""}</div></div>`); }).join("");
+}
+$("#gq").oninput = $("#ga").onchange = () => showGear();
+$("#gt").onclick = e => { const b = e.target.closest("button"); if (b) { setKind(b.dataset.k); showGear(); } };
 
 // Maps
-$("#mt").innerHTML = `<tr><th>Map</th><th>Level</th><th>Monster</th></tr>` + GH.MP.map(p => { const l = GH.M.flatMap(m => m.m.filter(x => x[0] === p[0]).map(x => [m, x[1]])).sort((a, b) => b[1] - a[1]);
-  return `<tr><td><button class="maplink" data-map="${p[0]}">${p[1]}</button><div class="small">${p[0]}</div></td><td style="white-space:nowrap">${p[2]}</td><td>${l.map(([m, n]) => `${m.mvp ? "👑 " : ""}${m.n}${times(n)}`).join(", ")}</td></tr>`; }).join("");
-$("#mt").onclick = e => { const b = e.target.closest("[data-map]"); if (!b) return; $("#mq").value = ""; $("#mm").value = b.dataset.map; showMons(); $("#monster").scrollIntoView(); };
-showMons(); showGear();
+$("#mt").innerHTML = GH.MP.map(p => { const l = GH.M.flatMap(m => m.m.filter(x => x[0] === p[0]).map(x => [m, x[1]])).sort((a, b) => b[1] - a[1]);
+  return row(`<span class="name"><b>${p[1]}</b><span class="sub">${p[0]}</span></span><span style="white-space:nowrap"><span class="only-s">Lv. </span>${p[2]}</span><span class="cnt">${l.length}</span><span class="cut">${l.slice(0, 3).map(x => x[0].n).join(", ")}</span>`,
+    `<div class="body one"><div class="mobchips">${l.map(([m, n]) => `<button data-mon="${m.n}">${mob(m)}${m.mvp ? "👑 " : ""}${m.n}${times(n)}</button>`).join("")}</div><div><button class="link" data-map="${p[0]}">Alle Monster dieser Map mit HP und Drops zeigen</button></div></div>`); }).join("");
+
+// Reiter und Querverweise
+const TABS = ["monster", "spezial", "items", "maps"];
+function tab() {
+  const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "monster";
+  TABS.forEach(x => { $("#s-" + x).hidden = x !== t; });
+  document.querySelectorAll("nav a").forEach(a => a.hash === "#" + t ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  scrollTo({ top: 0, behavior: "instant" });
+}
+addEventListener("hashchange", tab);
+addEventListener("load", () => { $(".pages").scrollLeft = 999; }); // am Handy: aktuellen Reiter neben dem Spendenknopf zeigen
+const go = t => { if (location.hash === "#" + t) tab(); else location.hash = t; };
+$("main").onclick = e => {
+  const b = e.target.closest("[data-map], [data-mon], [data-item]"); if (!b) return;
+  const d = b.dataset;
+  if (d.item) { $("#gq").value = ""; setKind(""); showGear(+d.item); $("#gl .row").open = true; return go("items"); }
+  $("#mq").value = d.mon || ""; $("#mm").value = d.map || ""; $("#mv").value = ""; showMons();
+  if (d.mon) document.querySelectorAll("#ml .row").forEach((r, i, a) => { r.open = r.querySelector("b").textContent.replace("👑 ", "") === d.mon; });
+  go("monster");
+};
+showMons(); showSpecial(); setKind("w"); showGear(); tab();
 </script>
 </body>
 </html>
