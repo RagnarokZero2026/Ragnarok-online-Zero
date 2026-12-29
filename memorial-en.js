@@ -13,7 +13,7 @@ const EN_TEXT = {
   "Jede Welle komplett besiegen, erst dann öffnet sich der Weg.": "Clear each wave completely; only then does the path open.",
   "Vor King Poring kommen zwei Zwischenbosse: Amering und Goldring.": "Two mini-bosses come before King Poring: Amering and Goldring.",
   "Zuerst die Shaman's Flowers zerstören. Jede, die steht, macht den Boss stärker.": "Destroy the Shaman's Flowers first. Every one left standing makes the boss stronger.",
-  "Die Blumen haben nur 5 HP, wachsen aber nach: am besten einen Fernkämpfer dafür einteilen.": "The flowers only have 5 HP but grow back: best assign a ranged player to them.",
+  "Die Blumen haben 5 HP, im Hard Mode 10 HP, und jeder Treffer macht nur 1 Schaden. Sie wachsen nach: am besten einen Fernkämpfer dafür einteilen.": "The flowers have 5 HP, or 10 HP in Hard Mode, and each hit deals only 1 damage. They grow back, so it's best to assign a ranged attacker to them.",
   "Erd-Resistenz hilft gegen den Boss, Heilig oder Feuer gegen die untoten Orks.": "Earth resistance helps against the boss, Holy or Fire against the undead orcs.",
   "Alle Eier zerstören, auch in den Seitengängen. Davon hängt ab, ob der Boss erscheint.": "Destroy all eggs, including those in the side passages. The boss only appears if you do.",
   "Alle Monster töten, dann gibt es eine zweite Truhe.": "Kill all monsters to get a second chest.",
