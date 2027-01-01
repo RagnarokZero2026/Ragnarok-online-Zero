@@ -56,6 +56,9 @@
   .item > div { min-width: 0; }
   .setfx { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 14px; color: #b9e6cb; }
   .recipe { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 13px; }
+  .notice { margin: 10px 0; padding: 10px 14px; border: 1px dashed var(--soon); border-radius: 8px; }
+  .notice b { color: var(--soon); }
+  .krh { margin-top: 28px; }
   .ess h3 { margin-bottom: 4px; }
   .ess ul { margin: 2px 0 8px; padding-left: 18px; font-size: 14px; }
   .pages { position: sticky; top: 0; z-index: 9; height: 48px; display: flex; align-items: flex-end; gap: 4px; padding: 0 24px; background: var(--panel); border-bottom: 1px solid var(--border); }
@@ -90,7 +93,7 @@
   </div>
 </header>
 <nav aria-label="Bereiche">
-  <a href="#dungeons">Dungeons</a><a href="#ausruestung">Ausrüstung</a><a href="#material">Material &amp; NPCs</a><a href="#verzauberung">Verzauberung</a><a href="#essenzen">Essenzen</a>
+  <a href="#dungeons">Dungeons</a><a href="#ausruestung">Ausrüstung</a><a href="#material">Material &amp; NPCs</a><a href="#verzauberung">Verzauberung</a><a href="#essenzen">Essenzen</a><a href="#korea">🇰🇷 Korea-Vorschau</a>
 </nav>
 <main>
 
@@ -119,10 +122,29 @@
   <p class="small"><span class="soon">🔒 Noch nicht im Spiel</span> Essenz selbst aussuchen (Vorschau): Im koreanischen Zero kann man laut Spielerangaben für 15 Mio. Zeny + 20 Daily Coins eine Lv.-2-Essenz der zweiten Klassen gezielt wählen, statt zu würfeln. Die Daily Coins sind weder handelbar noch lagerbar. Auf Global ist das nicht angekündigt, für Taiwan nicht bestätigt. Preis und Ablauf können abweichen.</p>
   <div class="tools" id="essTabs"></div>
   <div class="grid" id="ess"></div>
+
+  <h2 id="korea">🇰🇷 Korea-Vorschau: Essenzen für spätere Rüstungen</h2>
+  <p class="notice"><b>Noch nicht bei uns im Spiel.</b> Alles in diesem Bereich stammt vom koreanischen Server. Für Global ist es nicht angekündigt. Werte, Namen und Ablauf können bei uns abweichen.</p>
+  <p class="small">Die Namen der Partner-Verzauberungen sind frei aus dem Koreanischen übersetzt. Auch die Skillnamen können auf Global anders lauten. „ASPD −3 %“ heißt: 3 % weniger Wartezeit nach jedem Angriff.</p>
+  <div class="tools" id="krTabs"></div>
+
+  <h3 class="krh">Old Glast Heim: Zeit-Rüstungen (Lv. 100)</h3>
+  <p class="small">Stand in Korea: 28.08.2019. Die Essenz kommt zuletzt auf die Rüstung, nach zwei anderen Verzauberungen. Dieser Versuch kostet 800.000 Zeny + 80 Stück geronnene Magie (aus Old Glast Heim) und kann fehlschlagen, die Rüstung bleibt dabei erhalten. Der Partner-Bonus gilt, wenn die passende Verzauberung auf den Zeit-Schuhen sitzt.</p>
+  <details><summary>Partner-Verzauberungen der Schuhe</summary><ul class="small" id="krGhWith"></ul></details>
+  <div class="grid" id="krGh"></div>
+
+  <h3 class="krh">Himmelmez-Essenzen: Sakray-Himmel-Rüstung</h3>
+  <p class="small">Stand in Korea: 20.03.2024, nach einem Spielerbeitrag. Die Essenz ist die dritte Verzauberung der Rüstung, der Partner-Bonus hängt von der zweiten ab.</p>
+  <details><summary>Partner-Verzauberungen (zweite Verzauberung)</summary><ul class="small" id="krHmWith"></ul></details>
+  <div class="grid" id="krHm"></div>
+
+  <h3 class="krh">Essenzen der transzendenten Klassen</h3>
+  <p class="small">In Korea gibt es für legendäre Conqueror-Rüstungen außerdem Essenzen für Lord Knight, High Wizard, Paladin und weitere Klassen, jeweils Lv. 1 und Lv. 2. Gesicherte Werte dazu fehlen noch.</p>
 </main>
-<footer>Quellen: <a href="https://midgardhub.com/guides/memorial-dungeons">midgardhub.com</a>, <a href="https://ragnadex.com/de/memorial/gear/">ragnadex.com</a>, <a href="https://zerocompass.net/en/memorial-dungeons/">zerocompass.net</a>, <a href="https://criatura-academy.com/news/update/13/">criatura-academy.com</a>, <a href="https://forum.gamer.com.tw/C.php?bsn=83142&amp;snA=710">forum.gamer.com.tw</a>, eigene Screenshots · Bilder: divine-pride.net, © Gravity<br>Stand: 31.12.2026 · Fan-Seite, nicht mit Gravity verbunden</footer>
+<footer>Quellen: <a href="https://midgardhub.com/guides/memorial-dungeons">midgardhub.com</a>, <a href="https://ragnadex.com/de/memorial/gear/">ragnadex.com</a>, <a href="https://zerocompass.net/en/memorial-dungeons/">zerocompass.net</a>, <a href="https://criatura-academy.com/news/update/13/">criatura-academy.com</a>, <a href="https://forum.gamer.com.tw/C.php?bsn=83142&amp;snA=710">forum.gamer.com.tw</a>, <a href="https://www.inven.co.kr/board/ro/5165/91159">inven.co.kr (Old Glast Heim)</a>, <a href="https://www.inven.co.kr/board/ro/5165/103672">inven.co.kr (Himmelmez)</a>, eigene Screenshots · Bilder: divine-pride.net, © Gravity<br>Stand: 01.01.2027 · Fan-Seite, nicht mit Gravity verbunden</footer>
 
 <script src="memorial-en.js"></script>
+<script src="memorial-korea.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 // Materialien: Kürzel -> [Bild-ID, Name]
@@ -344,9 +366,20 @@ const ESS = [
 const ul = a => `<ul>${a.map(x => `<li>${x}</li>`).join("")}</ul>`;
 $("#ess").innerHTML = ESS.map(([g, c, n, a, b]) => `<article class="card ess" data-g="${g}"><h3>${c}${n ? ` – Essenz ${n}` : ""}</h3><div class="small">${n ? "Expedition-Rüstung" : "Subjugation-Rüstung"}</div><div class="label">Lv. 1</div>${ul(a)}<div class="label">Lv. 2</div>${ul(b)}</article>`).join("");
 $("#essTabs").innerHTML = ["Swordsman", "Merchant", "Thief", "Mage", "Acolyte", "Archer", "Alle"].map(g => `<button data-g="${g}">${g}</button>`).join("");
-function showEss(b) { pick($("#essTabs"), b); document.querySelectorAll(".ess").forEach(c => { c.hidden = b.dataset.g !== "Alle" && c.dataset.g !== b.dataset.g; }); }
+function showEss(b) { pick($("#essTabs"), b); document.querySelectorAll("#ess .ess").forEach(c => { c.hidden = b.dataset.g !== "Alle" && c.dataset.g !== b.dataset.g; }); }
 $("#essTabs").onclick = e => { const b = e.target.closest("button"); if (b) showEss(b); };
 showEss($("#essTabs button"));
+
+// Korea-Vorschau (Daten in memorial-korea.js)
+const krWith = w => Object.values(w).map(([n, fx]) => `<li><b>${n}</b>: <span>${fx}</span></li>`).join("");
+const krCards = (list, w) => list.map(([g, c, base, combos, cls, line]) => `<article class="card ess" data-g="${g}"><h3>${c}</h3><div class="small">Noch nicht auf Global</div>${ul([base])}` +
+  combos.map(([k, fx]) => `<div class="label">Mit ${w[k][0]}:</div>${ul(fx)}`).join("") + (cls ? `<div class="label">${line || g}-Klassen:</div>${ul(cls)}` : "") + `</article>`).join("");
+$("#krGhWith").innerHTML = krWith(KR_GH_WITH); $("#krHmWith").innerHTML = krWith(KR_HM_WITH);
+$("#krGh").innerHTML = krCards(KR_GH, KR_GH_WITH); $("#krHm").innerHTML = krCards(KR_HM, KR_HM_WITH);
+$("#krTabs").innerHTML = ["Swordsman", "Merchant", "Thief", "Mage", "Acolyte", "Archer", "Weitere", "Alle"].map(g => `<button data-g="${g}">${g}</button>`).join("");
+function showKr(b) { pick($("#krTabs"), b); document.querySelectorAll("#krGh .ess, #krHm .ess").forEach(c => { c.hidden = b.dataset.g !== "Alle" && c.dataset.g !== b.dataset.g; }); }
+$("#krTabs").onclick = e => { const b = e.target.closest("button"); if (b) showKr(b); };
+showKr($("#krTabs button"));
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-navi]"); if (!b || b.dataset.busy) return;
